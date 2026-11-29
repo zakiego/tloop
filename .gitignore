@@ -1,34 +1,28 @@
-# dependencies (bun install)
-node_modules
-
-# output
-out
-dist
+# Dependencies and build output
+node_modules/
+.next/
+.source/
+out/
+dist/
 *.tgz
-
-# code coverage
-coverage
-*.lcov
-
-# logs
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-
-# dotenv environment variable files
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-
-# caches
-.eslintcache
-.cache
 *.tsbuildinfo
+coverage/
+*.lcov
+.eslintcache
+.cache/
+.vercel/
+.wrangler/
 
-# IntelliJ based IDEs
-.idea
+# Secrets and local config
+.env*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
 
-# Finder (MacOS) folder config
+# Editors and OS
 .DS_Store
+.idea/
+.vscode/
+*.swp
+*.log
