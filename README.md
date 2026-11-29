@@ -1,115 +1,83 @@
 # tloop
 
-Persistent terminal command scheduler. Run shell commands on a recurring basis using macOS launchd, so tasks survive restarts.
+Run shell commands on a schedule on your Mac, through launchd.
 
-Sibling of [cloop](../cloop) — same scheduling harness, but for plain shell commands instead of `claude -p` prompts. No agent, no LLM, just cron-like recurring jobs.
+[Website](https://tloop.zakiego.com) · [Docs](https://tloop.zakiego.com/docs) · [Changelog](https://tloop.zakiego.com/docs/changelog)
 
-## Requirements
+![tloop: run shell commands on a schedule on your Mac](https://tloop.zakiego.com/og.png)
 
-- macOS
-- [Bun](https://bun.sh)
+tloop gives you cron-like recurring jobs on macOS without writing plist files by hand. `tloop add` saves the task, writes a launchd plist for it and loads it. The command then runs in your own shell every interval, keeps running after a restart, and writes one log file per run.
 
-## Install
+There's no daemon of its own and no network. launchd does the scheduling, and tloop is the small CLI that keeps the plists, the config and the logs in order.
+
+## Features
+
+- Intervals of `30s`, `15m`, `1h` or `1d`. A task runs once when it loads, then every interval.
+- `--hours 9-21` keeps a task inside a time window. Runs outside it are skipped and logged as skipped.
+- `--cwd` picks the working directory. The command runs as `"$SHELL" -c "<cmd>"`, so pipes, variables and globs work.
+- One log file per run under `~/.tloop/logs/<id>/`, with the command, its output and the exit code. `tloop logs <id> --last 5` prints the newest five.
+- `tloop run` tries a task once in your terminal. `tloop trigger` asks launchd to run it now, logged like a scheduled run.
+- `start` and `stop` load and unload a task without losing it, and `edit` changes it in place.
+
+## How it works
+
+![tloop add saves the task and loads a launchd plist. launchd runs runner.sh once at load and then every interval. runner.sh skips stopped tasks and runs outside --hours, moves to --cwd, and runs the command in your shell. The output and exit code go to one log file per run.](docs/diagrams/architecture.svg)
+
+Each task is one entry in `~/.tloop/config.json` and one plist at `~/Library/LaunchAgents/com.tloop.task.<id>.plist`. Every plist calls the same `~/.tloop/runner.sh` with the task's ID. The plist keeps the `PATH`, `HOME` and `SHELL` you had when you last added, edited or started the task, so the command finds the same tools it finds in your terminal.
+
+## Quick start
+
+You need macOS, [Bun](https://bun.sh) and [pnpm](https://pnpm.io). tloop isn't on npm yet, so install it from source:
 
 ```bash
-bun install
+git clone https://github.com/zakiego/tloop && cd tloop
+pnpm install
 bun link
 ```
 
-## Usage
-
-### Add a task
+Add a task and check on it:
 
 ```bash
 tloop add --name "disk-check" --cmd "df -h" --interval 1h
-```
-
-Options:
-
-- `--name` — task name (required)
-- `--cmd` — shell command to execute (required)
-- `--interval` — how often to run: `30s`, `15m`, `1h`, `1d` (required)
-- `--cwd` — working directory for execution
-- `--hours` — restrict to time range, e.g. `9-21` for 9am–9pm
-
-Commands run via `$SHELL -c "<cmd>"` so pipes, env vars, and shell expansions all work as expected.
-
-### List tasks
-
-```bash
 tloop list
-```
-
-### View task details
-
-```bash
-tloop info <id>
-```
-
-### View logs
-
-```bash
 tloop logs <id>
-tloop logs <id> --last 5
 ```
 
-### Start / stop
+`tloop add` prints the task's ID. The first run happens right away, because launchd runs a job when it loads.
 
-```bash
-tloop start <id>
-tloop stop <id>
-```
+## Configuration
 
-### Run once (for testing)
+Everything is a flag on `tloop add` or `tloop edit <id>`:
 
-```bash
-tloop run <id>
-```
+| Flag | Required | What it does |
+| --- | --- | --- |
+| `--name <name>` | yes | A name for `list` and `info` |
+| `--cmd <command>` | yes | The command, run with `"$SHELL" -c` |
+| `--interval <interval>` | yes | How often: a number and `s`, `m`, `h` or `d` |
+| `--cwd <dir>` | no | The working directory for the command |
+| `--hours <start-end>` | no | Only run from `start`:00 to just before `end`:00, 24-hour clock |
 
-### Trigger manually (with logging)
+The other commands are `list` (`ls`), `info` (`inspect`), `start`, `stop`, `run`, `trigger`, `logs` (`log`) and `remove` (`rm`). The [command docs](https://tloop.zakiego.com/docs/commands) cover each one.
 
-```bash
-tloop trigger <id>
-```
+## Deployment
 
-Unlike `run`, this triggers the launchd job immediately so output is logged to `~/.tloop/logs/<id>/` — the same as a scheduled execution.
-
-### Remove a task
-
-```bash
-tloop remove <id>
-```
-
-### Edit a task
-
-```bash
-tloop edit <id> --interval 30m --cmd "df -h /"
-```
-
-## Project Structure
-
-```
-src/
-  cli.ts           # Commander program setup
-  commands/        # One file per command
-  config.ts        # Config CRUD
-  launchd.ts       # macOS launchd integration
-  types.ts         # TypeScript interfaces
-  utils.ts         # Shared helpers
-```
+There's nothing to deploy. tloop runs on the Mac you install it on, and each task is a launchd agent in your user session, so it runs while you're logged in.
 
 ## Development
 
 ```bash
-# Typecheck
-bun run tsc --noEmit
-
-# Build
-bun build ./src/cli.ts --target=bun --outdir=./dist
+pnpm install
+pnpm typecheck
+pnpm build
+bun src/cli.ts --help
 ```
 
-CI runs typecheck and build on every push and PR to `main`.
+The CLI has no test suite yet. `CONTRIBUTING.md` says how to try a change by hand.
 
-## How it works
+## Contributing
 
-Each task is persisted in `~/.tloop/config.json` and scheduled via a macOS launchd plist in `~/Library/LaunchAgents/`. A runner script executes `"$SHELL" -c "<cmd>"` at the configured interval and writes logs to `~/.tloop/logs/<task-id>/`.
+Bug reports and small fixes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the conventions, and the [code of conduct](CODE_OF_CONDUCT.md) applies. Report a vulnerability privately, the way [SECURITY.md](SECURITY.md) describes.
+
+## License
+
+[MIT](LICENSE)
