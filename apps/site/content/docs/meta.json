@@ -1,0 +1,4 @@
+{
+  "title": "Docs",
+  "pages": ["index", "commands", "schedules", "logs", "how-it-works", "troubleshooting", "changelog"]
+}

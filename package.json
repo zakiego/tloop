@@ -1,18 +1,39 @@
 {
   "name": "tloop",
-  "version": "0.1.0",
-  "module": "index.ts",
+  "version": "0.0.0",
+  "description": "Run shell commands on a schedule on macOS, through launchd",
+  "license": "MIT",
+  "author": "Zakiego (https://zakiego.com)",
+  "homepage": "https://tloop.zakiego.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakiego/tloop.git"
+  },
+  "bugs": "https://github.com/zakiego/tloop/issues",
+  "keywords": ["launchd", "macos", "cron", "scheduler", "cli"],
+  "os": ["darwin"],
   "type": "module",
   "bin": {
     "tloop": "./bin/tloop"
   },
-  "devDependencies": {
-    "@types/bun": "latest"
+  "files": ["bin", "src"],
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24.16.0"
   },
-  "peerDependencies": {
-    "typescript": "^5"
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "bun build ./src/cli.ts --target=bun --outdir=./dist",
+    "dev:site": "pnpm --filter @tloop/site dev",
+    "build:site": "pnpm --filter @tloop/site build",
+    "check:style": "bash scripts/check-style.sh",
+    "release": "node scripts/release.ts"
   },
   "dependencies": {
-    "commander": "^14.0.3"
+    "commander": "14.0.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.12",
+    "typescript": "5.9.3"
   }
 }

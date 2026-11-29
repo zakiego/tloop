@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in tloop doesn't work the way the docs say it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Don't open an issue. See SECURITY.md for how to report it privately.
+        Remove tokens, passwords and private paths from anything you paste below, including the task's command.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of commands that shows the problem.
+      placeholder: |
+        tloop add --name "disk-check" --cmd "df -h" --interval 1h
+        tloop logs <id>
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`tloop --version` output, plus `bun --version`"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Adding or editing a task
+        - Schedules and hours
+        - Logs
+        - launchd or the runner
+        - Docs or site
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "The run's log from `tloop logs <id>`, `launchd-err.log` in the task's log folder if it has lines, plus your macOS version and shell"
+      render: text

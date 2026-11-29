@@ -1,0 +1,25 @@
+---
+title: Changelog
+description: Every tloop release, newest first.
+---
+
+tloop uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`. `tloop --version` shows it.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### CLI
+
+- Added: `tloop add` schedules a shell command through launchd, every so many seconds, minutes, hours or days.
+- Added: `--hours` keeps a task inside a daily window, and `--cwd` sets the folder it runs in.
+- Added: `list`, `info`, `edit`, `start`, `stop` and `remove` manage tasks by their six-character ID.
+- Added: Every run writes its own log file, and `tloop logs` prints the newest ones.
+- Added: `tloop run` runs a task once in the terminal, and `tloop trigger` asks launchd to run it now.
+
+### Site
+
+- Added: The website and docs at tloop.zakiego.com.
