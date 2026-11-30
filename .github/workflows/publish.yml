@@ -1,7 +1,7 @@
 name: Publish to npm
 
 # A version tag (vX.Y.Z, put on the merged release PR by
-# `node scripts/release.ts tag-merged`) publishes the CLI to npm as tloop@X.Y.Z.
+# `node scripts/release.ts tag-merged`) publishes the CLI to npm as @zakiego/tloop@X.Y.Z.
 # This repo makes no GitHub Releases, so the tag is the trigger.
 on:
   push:
