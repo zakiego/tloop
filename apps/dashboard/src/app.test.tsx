@@ -321,6 +321,24 @@ describe("the task form", () => {
     expect(screen.getByRole("dialog")).toBeTruthy()
   })
 
+  test("asks before throwing away edits, and Cancel closes without asking", async () => {
+    const user = userEvent.setup()
+    mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [] } }) })
+    render(<App />)
+
+    await openNewTask(user)
+    await user.type(await screen.findByRole("textbox", { name: "Name" }), "half-done")
+    await user.keyboard("{Escape}")
+    expect(await screen.findByRole("alertdialog", { name: "Discard your changes?" })).toBeTruthy()
+
+    await user.click(screen.getByRole("button", { name: "Keep editing" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect((screen.getByRole("textbox", { name: "Name" }) as HTMLInputElement).value).toBe("half-done")
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
   test("asks for a name and a command before sending anything", async () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [] } }) })
