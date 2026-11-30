@@ -141,6 +141,7 @@ describe("the task list", () => {
 
     expect(await screen.findByText("No tasks yet")).toBeTruthy()
     expect(screen.getByText((_, el) => el?.tagName === "CODE" && el.textContent === 'tloop add --name "disk-check" --cmd "df -h" --interval 1h')).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Copy command" })).toBeTruthy()
     expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(2)
   })
 

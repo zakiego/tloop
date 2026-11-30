@@ -5,6 +5,7 @@ import type { ApiError, Task } from "@/lib/api"
 import type { Filter, Sort } from "@/hooks/use-view-state"
 import { filterCounts, visibleTasks } from "@/lib/filter"
 import { addCommand, countOf, formatCount, relativeTime, runDate, runOutcome } from "@/lib/format"
+import { CopyButton } from "@/components/copy-button"
 import { HistoryStrip } from "@/components/history-strip"
 import { RunStatusLabel, TaskStatusIcon } from "@/components/status"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -283,6 +284,7 @@ function ListSkeleton() {
 }
 
 function NoTasks({ onNew }: { onNew: () => void }) {
+  const command = addCommand()
   return (
     <Empty className="m-3 w-auto border bg-panel">
       <EmptyHeader>
@@ -298,16 +300,17 @@ function NoTasks({ onNew }: { onNew: () => void }) {
         </Button>
         <p className="text-caption text-muted-foreground">Or from your terminal:</p>
         {/* Each flag stays whole on a phone, and copying keeps the real spaces. */}
-        <code className="block w-full rounded-lg border bg-code px-3 py-2 text-start font-mono text-caption text-foreground-secondary">
-          {addCommand()
-            .split(/ (?=--)/)
-            .map((part, i) => (
+        <div className="flex w-full items-start gap-1 rounded-lg border bg-code py-1 ps-3 pe-1">
+          <code className="min-w-0 flex-1 py-1 text-start font-mono text-caption text-foreground-secondary">
+            {command.split(/ (?=--)/).map((part, i) => (
               <span key={part}>
                 {i > 0 && " "}
                 <span className="whitespace-nowrap">{part}</span>
               </span>
             ))}
-        </code>
+          </code>
+          <CopyButton text={command} label="Copy command" />
+        </div>
       </EmptyContent>
     </Empty>
   )
