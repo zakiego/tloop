@@ -50,11 +50,11 @@ tloop remove k3x9qa
 
 ## The log says "Outside working hours"
 
-The run fell outside the task's `--hours`. That's expected. If it happens all day, check that the start hour is smaller than the end hour: an overnight range like `22-6` never runs. See [Schedules](/docs/schedules#hours).
+The run fell outside the task's `--hours`. That's expected. If it happens all day, the task may have an overnight range like `22-6` from before tloop checked ranges, and that never runs. Fix it with `tloop edit k3x9qa --hours 9-21`. See [Schedules](/docs/schedules#hours).
 
 ## The command runs in the wrong folder
 
-Without `--cwd`, launchd starts the run in `/`. Set a folder with `tloop edit k3x9qa --cwd ~/notes`, with `~` unquoted so your shell expands it. A quoted `"~/notes"` is saved as is, and the runner can't move into it.
+Without `--cwd`, launchd starts the run in `/`. Set a folder with `tloop edit k3x9qa --cwd ~/notes`. tloop expands a leading `~`, quoted or not, and refuses a folder that doesn't exist.
 
 ## Remove a task by hand
 

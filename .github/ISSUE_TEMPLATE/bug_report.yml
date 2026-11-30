@@ -40,6 +40,7 @@ body:
         - Schedules and hours
         - Logs
         - launchd or the runner
+        - Dashboard
         - Docs or site
         - Other
   - type: textarea

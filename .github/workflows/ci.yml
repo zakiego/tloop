@@ -36,6 +36,21 @@ jobs:
       - name: Build check
         run: pnpm build
 
+  dashboard:
+    name: Dashboard (typecheck, test, build)
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(vars.RUNS_ON || '"ubuntu-latest"') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tloop/dashboard typecheck
+      - run: pnpm --filter @tloop/dashboard test
+      - run: pnpm build:dashboard
+
   site:
     name: Site (typecheck, test, build)
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(vars.RUNS_ON || '"ubuntu-latest"') }}

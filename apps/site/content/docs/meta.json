@@ -1,4 +1,4 @@
 {
   "title": "Docs",
-  "pages": ["index", "commands", "schedules", "logs", "how-it-works", "troubleshooting", "changelog"]
+  "pages": ["index", "commands", "schedules", "logs", "dashboard", "how-it-works", "troubleshooting", "changelog"]
 }

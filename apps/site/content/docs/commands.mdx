@@ -38,6 +38,7 @@ Every command except `add` and `list` takes the task's ID, the six characters `t
 | `tloop logs <id>` | The newest run's log. `--last 5` shows the last five. Alias `log`. |
 | `tloop run <id>` | Runs the command once in your terminal, now. Nothing is logged. |
 | `tloop trigger <id>` | Asks launchd to run the task now, the same way a scheduled run goes, with a log. |
+| `tloop dashboard` | Opens the [web dashboard](/docs/dashboard) on 127.0.0.1 until you press Ctrl-C. |
 | `tloop stop <id>` | Unloads the launchd job and marks the task disabled. |
 | `tloop start <id>` | Marks the task enabled, rewrites its launchd job and loads it. It runs once right away. |
 | `tloop remove <id>` | Unloads the launchd job, deletes it and removes the task. Its logs stay. Alias `rm`. |

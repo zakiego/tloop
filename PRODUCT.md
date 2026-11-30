@@ -8,7 +8,8 @@ People on a Mac who want something cron-like without writing plist files by hand
 
 ## Surfaces
 
-- CLI: `tloop add`, `edit`, `list` (`ls`), `info` (`inspect`), `remove` (`rm`), `start`, `stop`, `logs` (`log`), `run` and `trigger`.
+- CLI: `tloop add`, `edit`, `list` (`ls`), `info` (`inspect`), `remove` (`rm`), `start`, `stop`, `logs` (`log`), `run`, `trigger` and `dashboard`.
+- Dashboard: `tloop dashboard` serves the app in `apps/dashboard` and a JSON API under `/api` on 127.0.0.1 (port 4897 by default) until Ctrl-C. It does everything the CLI does except `run`. See `docs/ui-contract.md`.
 - Files on disk: `~/.tloop/config.json` (every task), `~/.tloop/runner.sh` (the script launchd calls), `~/.tloop/logs/<id>/` (one log file per run), and `~/Library/LaunchAgents/com.tloop.task.<id>.plist` (one per task).
 - Public site (`apps/site`): the landing page at `/` and the docs under `/docs`. See `docs/site-contract.md`.
 
@@ -24,4 +25,4 @@ People on a Mac who want something cron-like without writing plist files by hand
 
 ## Visual authority
 
-The CLI's output is plain text. The public site follows `docs/style/ui.md` and `DESIGN.md`.
+The CLI's output is plain text. The dashboard follows `docs/ui-contract.md`, and the public site follows `docs/style/ui.md` and `DESIGN.md`. Both are dark only and share the site's neutrals and cyan accent.

@@ -31,8 +31,8 @@ If your Mac is asleep when a run is due, launchd runs it when the Mac wakes up. 
 `--hours <start>-<end>` keeps a task inside a window each day, on your Mac's clock:
 
 - The start hour is in the window, and the end hour isn't. `9-21` runs from 09:00 to 20:59.
-- Hours use the 24-hour clock, from `0` to `23`.
-- The start has to be smaller than the end. An overnight range like `22-6` never runs.
+- Hours use the 24-hour clock. The start goes from `0` to `23` and the end up to `24`, so `0-24` is all day.
+- The start has to be smaller than the end. tloop rejects an overnight range like `22-6`, because the runner would skip every run.
 
 The interval keeps ticking outside the window. A run that falls outside doesn't start your command. It writes one line to its log, `Outside working hours (9-21), skipping`, and exits.
 

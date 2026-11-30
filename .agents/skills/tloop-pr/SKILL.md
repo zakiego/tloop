@@ -8,18 +8,22 @@ description: Open a pull request in zakiego/tloop the repo's way. Branches from 
 ## Before pushing
 
 1. The branch is based on `origin/main`, and the PR targets `main`.
-2. Commits are Conventional Commits, one logical change each, tests passing at every commit (`docs/style/git.md`). Scopes in use: `cli`, `site`, plus a command name (`add`, `logs`) for a change to one command. Breaking changes get `!`.
+2. Commits are Conventional Commits, one logical change each, tests passing at every commit (`docs/style/git.md`). Scopes in use: `cli`, `dashboard`, `site`, plus a command name (`add`, `logs`) for a change to one command. Breaking changes get `!`.
 3. Run the checks for every package the diff touches (find them with `git diff --name-only origin/main...`):
    ```bash
    pnpm typecheck    # the CLI
+   pnpm test         # the CLI's bun tests
    pnpm build        # bun build of the CLI
+   pnpm --filter @tloop/dashboard typecheck
+   pnpm --filter @tloop/dashboard test
+   pnpm build:dashboard
    pnpm --filter @tloop/site typecheck
    pnpm --filter @tloop/site test
    pnpm --filter @tloop/site build
    bash scripts/check-style.sh
    ```
 4. Changelog: if the change is user-visible, `## Unreleased` in `apps/site/content/docs/changelog.mdx` has its line (`tloop-changelog`), one short sentence. `node scripts/release.ts check` passes. Don't bump the version in the PR: that happens in the release PR (`tloop-release`).
-5. A command, a flag or the files tloop writes changed? The docs in `apps/site/content/docs` and `README.md` are updated.
+5. A command, a flag, the dashboard or the files tloop writes changed? The docs in `apps/site/content/docs` and `README.md` are updated.
 - Visible change? You have before and after screenshots.
 - No em dashes in code, comments, docs or the PR. English everywhere.
 
