@@ -48,7 +48,7 @@ function AlertDialogContent({
       <AlertDialogContentPrimitive
         data-size={size}
         className={cnState(
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid text-start whitespace-normal w-full -translate-x-1/2 -translate-y-1/2 gap-5 rounded-2xl bg-popover p-5 text-popover-foreground shadow-(--shadow-elevated) duration-200 ease-emphasized outline-none data-ending-style:duration-150 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
+          "group/alert-dialog-content fixed top-4 left-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto sm:top-16 sm:max-h-[calc(100dvh-8rem)] z-50 grid text-start whitespace-normal w-full -translate-x-1/2 gap-5 rounded-2xl bg-popover p-5 text-popover-foreground shadow-(--shadow-elevated) duration-200 ease-emphasized outline-none data-ending-style:duration-150 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
           className
         )}
         {...props}

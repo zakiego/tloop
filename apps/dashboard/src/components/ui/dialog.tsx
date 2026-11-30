@@ -53,7 +53,7 @@ function DialogContent({
       <DialogOverlay />
       <DialogContentPrimitive
         className={cnState(
-          "fixed top-1/2 left-1/2 z-50 grid w-full text-start whitespace-normal max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overscroll-contain rounded-2xl bg-popover p-5 text-sm text-popover-foreground shadow-(--shadow-elevated) duration-200 ease-emphasized outline-none data-ending-style:duration-150 sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
+          "fixed top-4 left-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto sm:top-16 sm:max-h-[calc(100dvh-8rem)] z-50 grid w-full text-start whitespace-normal max-w-[calc(100%-2rem)] -translate-x-1/2 gap-5 overscroll-contain rounded-2xl bg-popover p-5 text-sm text-popover-foreground shadow-(--shadow-elevated) duration-200 ease-emphasized outline-none data-ending-style:duration-150 sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
           className
         )}
         {...props}

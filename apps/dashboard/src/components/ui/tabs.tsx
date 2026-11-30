@@ -29,7 +29,7 @@ function TabsList({
       {...props}
     >
       {children}
-      <TabsIndicatorPrimitive className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-foreground transition-[left,width] duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] not-data-visible:hidden data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
+      <TabsIndicatorPrimitive className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-foreground transition-[left,width] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] not-data-visible:hidden data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
     </TabsListPrimitive>
   )
 }
@@ -43,7 +43,7 @@ function TabsTab({
   return (
     <TabsTabPrimitive
       className={cnState(
-        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 text-caption font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground-secondary focus-visible:text-foreground data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 text-caption font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground-secondary focus-visible:text-foreground data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0",
         className,
       )}
       {...props}

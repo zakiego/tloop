@@ -69,7 +69,7 @@ export function RunStrip({
           title={`${run.startedAt.replace("T", " ")} · ${run.status === "failed" ? `exit ${run.exitCode}` : run.status === "running" ? "in progress" : run.status}`}
           onClick={() => onOpen(run)}
           className={cn(
-            "min-w-0 flex-1 cursor-pointer rounded-[2px] transition-opacity duration-150 hover:opacity-70",
+            "min-w-0 flex-1 cursor-pointer rounded-[2px] hover:opacity-70",
             TONE[run.status],
             run.status === "skipped" ? "h-1/2" : "h-full",
             openFile === run.file && "outline-2 outline-offset-1 outline-foreground",

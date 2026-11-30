@@ -17,7 +17,7 @@ function NumberInputControl({ className, ...props }: React.ComponentProps<typeof
   return (
     <NumberInputControlPrimitive
       className={cnState(
-        "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 py-1 font-mono text-base tabular-nums transition-[border-color] duration-150 outline-none pointer-coarse:h-10 placeholder:text-muted-foreground hover:border-foreground/60 aria-invalid:border-destructive md:text-sm",
+        "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 py-1 font-mono text-base tabular-nums outline-none pointer-coarse:h-10 placeholder:text-muted-foreground hover:border-foreground/60 aria-invalid:border-destructive md:text-sm",
         className,
       )}
       {...props}
