@@ -1,7 +1,7 @@
 {
-  "name": "tloop",
+  "name": "@zakiego/tloop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Run shell commands on a schedule on macOS, through launchd",
   "license": "MIT",
   "author": "Zakiego (https://zakiego.com)",
@@ -15,7 +15,7 @@
   "os": ["darwin"],
   "type": "module",
   "bin": {
-    "tloop": "./bin/tloop"
+    "tloop": "bin/tloop"
   },
   "packageManager": "pnpm@12.8.1",
   "engines": {
