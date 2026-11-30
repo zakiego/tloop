@@ -5,7 +5,7 @@ description: Release tloop. Tags the last merged release, picks the semver bump 
 
 # tloop release
 
-The maintainer doesn't pick versions. This run opens a release PR when `## Unreleased` has something in it. The maintainer merges that PR when they want the release out, and the next run tags it. No CI job, no GitHub Release.
+The maintainer doesn't pick versions. This run opens a release PR when `## Unreleased` has something in it. The maintainer merges that PR when they want the release out, and the next run tags it. No CI job. The tag's publish workflow makes the GitHub Release.
 
 The version lives only in `"version"` in the root `package.json`. The changelog is `apps/site/content/docs/changelog.mdx`. `node scripts/release.ts check` fails when the two disagree, and the site's test suite runs the same check. All mechanics go through `scripts/release.ts`, which runs on plain Node with no install.
 
@@ -70,7 +70,7 @@ PRs other than the release PR never bump the version, so parallel PRs can't figh
    cd - && git worktree remove /tmp/tloop-release-$(date +%Y%m%d)
    ```
 
-Being asked to run this covers pushing `release/v*` branches, opening and closing release PRs, and pushing `vX.Y.Z` tags. It doesn't cover merging the PR, a GitHub Release, or any other post.
+Being asked to run this covers pushing `release/v*` branches, opening and closing release PRs, and pushing `vX.Y.Z` tags. It doesn't cover merging the PR or any other post. The GitHub Release comes from the publish workflow, not from this run.
 
 ## When it goes wrong
 
@@ -85,4 +85,4 @@ Being asked to run this covers pushing `release/v*` branches, opening and closin
 
 - Never put a release heading above `## Unreleased`, and never edit an old release's notes except to fix a typo.
 - Heading shape is exact: `## 0.2.0 (2026-11-20)`. The check rejects `## v0.2.0`, `## 0.2.0 - 2026-11-20` and friends.
-- Merging to main doesn't publish anything. The `vX.Y.Z` tag starts `.github/workflows/publish.yml`, which publishes the CLI to npm as `tloop@X.Y.Z`. It needs the `NPM_TOKEN` repo secret.
+- Merging to main doesn't publish anything. The `vX.Y.Z` tag starts `.github/workflows/publish.yml`, which builds the binaries, publishes `@zakiego/tloop@X.Y.Z` plus its two platform packages to npm, and attaches the binaries to a GitHub Release. It needs the `NPM_TOKEN` repo secret.

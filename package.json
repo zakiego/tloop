@@ -1,5 +1,6 @@
 {
   "name": "tloop",
+  "private": true,
   "version": "0.1.0",
   "description": "Run shell commands on a schedule on macOS, through launchd",
   "license": "MIT",
@@ -16,7 +17,6 @@
   "bin": {
     "tloop": "./bin/tloop"
   },
-  "files": ["bin", "src", "apps/dashboard/dist"],
   "packageManager": "pnpm@12.8.1",
   "engines": {
     "node": ">=24.16.0"
@@ -24,10 +24,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "build": "bun build ./src/cli.ts --target=bun --outdir=./dist",
+    "build": "pnpm build:dashboard && bun scripts/binary.ts build",
     "dev:dashboard": "pnpm --filter @tloop/dashboard dev",
     "build:dashboard": "pnpm --filter @tloop/dashboard build",
-    "prepublishOnly": "pnpm build:dashboard",
     "dev:site": "pnpm --filter @tloop/site dev",
     "build:site": "pnpm --filter @tloop/site build",
     "check:style": "bash scripts/check-style.sh",
