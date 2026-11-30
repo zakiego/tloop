@@ -86,53 +86,52 @@
   --radius-2xl: 12px;
 }
 
-/* Gray everywhere, and color only when something's wrong: red for a failed
-   run, amber for a skipped one. An ok run is a gray tick. The accent is near
-   white, and cyan stays on the tloop mark alone. Dark only, like the site. */
+/* The site's dark neutrals and its one accent, cyan. Green, red and amber
+   only ever mark a run's status. Dark only, like the site. */
 :root {
-  --background: #0a0a0a;
-  --panel: #111111;
-  --card: #111111;
-  --popover: #1a1a1a;
-  --code: #0d0d0d;
-  --foreground: #f5f5f5;
-  --foreground-secondary: #d4d4d4;
-  --muted: #1a1a1a;
-  --muted-foreground: #8f8f8f;
-  --faint: #7d7d7d;
-  --secondary: #1a1a1a;
-  --secondary-hover: #1f1f1f;
-  --accent: #242424;
-  --border: #222222;
-  --border-strong: #333333;
+  --background: #08090a;
+  --panel: #0f1011;
+  --card: #0f1011;
+  --popover: #18191b;
+  --code: #0b0c0d;
+  --foreground: #f7f8f8;
+  --foreground-secondary: #d0d6e0;
+  --muted: #1c1c1f;
+  --muted-foreground: #8a8f98;
+  --faint: #7a7f87;
+  --secondary: #1c1c1f;
+  --secondary-hover: #191a1b;
+  --accent: #232326;
+  --border: #23252a;
+  --border-strong: #34343a;
   /* Rings around raised surfaces, hairlines inside them, and the darker
      strip their headers and footers sit on. */
-  --line: #2b2b2b;
-  --hairline: #1f1f1f;
-  --strip: #080808;
-  --input: #6e6e6e;
-  --brand: #e5e5e5;
+  --line: #2a2c31;
+  --hairline: #1c1d20;
+  --strip: #070808;
+  --input: #66696f;
+  --brand: #5ccfe6;
 
-  --primary: #e5e5e5;
+  --primary: #e5e5e6;
   --primary-hover: #ffffff;
-  --primary-foreground: #0a0a0a;
+  --primary-foreground: #08090a;
 
   --red-bg: rgb(235 87 87 / 0.1);
   --red-line: rgb(235 87 87 / 0.28);
-  --red: #f0524f;
-  --red-text: #f58784;
+  --red: #eb5757;
+  --red-text: #f08484;
   --destructive-solid: #c8393e;
   --destructive-solid-hover: #b23338;
-  --green-bg: rgb(255 255 255 / 0.05);
-  --green: #6b6b6b;
-  --green-text: #a3a3a3;
+  --green-bg: rgb(39 166 68 / 0.1);
+  --green: #27a644;
+  --green-text: #4cb782;
   --amber-bg: rgb(240 191 0 / 0.08);
   --amber-line: rgb(240 191 0 / 0.26);
-  --amber: #c98a1b;
-  --amber-text: #e0a84a;
+  --amber: #f0bf00;
+  --amber-text: #f2c94c;
 
   --shadow-border: 0 0 0 1px rgb(255 255 255 / 0.06);
-  --shadow-elevated: 0 0 0 1px #2b2b2b, 0 7px 32px rgb(0 0 0 / 0.45);
+  --shadow-elevated: 0 0 0 1px #23252a, 0 7px 32px rgb(0 0 0 / 0.45);
   --shadow-button:
     inset 0 0 0 1px rgb(255 255 255 / 0.04),
     inset 0 1px 0 rgb(255 255 255 / 0.04),

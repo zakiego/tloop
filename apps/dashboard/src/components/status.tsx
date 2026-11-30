@@ -3,8 +3,8 @@ import type { RunStatus, TaskStatus } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 // A status is always an icon and a word. The color lives in the icon and the
-// word stays neutral. Only a failed (red) or skipped (amber) run gets a hue;
-// ok and a task's own state stay gray, with near white for running.
+// word stays neutral. Green, red and amber only ever mean a run's outcome; a
+// task's own state stays neutral, with cyan for running.
 const TASK: Record<TaskStatus, { icon: typeof Square; className: string }> = {
   running: { icon: CircleDashed, className: "text-brand" },
   stopped: { icon: Square, className: "text-muted-foreground" },
