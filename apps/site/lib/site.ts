@@ -13,6 +13,7 @@ export const site = {
 
 // Bump ?v= when the card changes, so link previews fetch it again.
 export const siteImage = { url: "/og.png?v=1", width: 1200, height: 630, alt: site.title }
+export const docsImageVersion = 1
 
 export const docsRoute = "/docs"
 export const docsImageRoute = "/og/docs"

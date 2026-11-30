@@ -10,7 +10,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 export interface DeleteTaskDialogProps {
   task: Task | null
@@ -41,7 +40,7 @@ export function DeleteTaskDialog({ task, onOpenChange, onConfirm }: DeleteTaskDi
               )}
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <button {...props} className={cn(buttonVariants({ variant: "danger" }), "active:not-disabled:scale-[0.97]")}>
+                <button {...props} className={buttonVariants({ variant: "danger" })}>
                   {state.pending ? "Deleting…" : state.error ? "Try again" : "Delete task"}
                 </button>
               </AlertDialogFooter>

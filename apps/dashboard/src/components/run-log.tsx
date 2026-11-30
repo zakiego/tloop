@@ -6,6 +6,7 @@ import { clockTime, formatBytes, runDate, runOutcome } from "@/lib/format"
 import { CopyButton } from "@/components/copy-button"
 import { RunStatusLabel } from "@/components/status"
 import { Button } from "@/components/ui/button"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
@@ -23,7 +24,7 @@ export interface RunLogViewProps {
 export function RunLogView({ taskId, log, error, onRetry, className }: RunLogViewProps) {
   if (error) {
     return (
-      <div role="alert" className={cn("flex items-center gap-3 rounded-lg border border-destructive-border bg-destructive-bg px-3 py-2.5 text-caption text-destructive-fg", className)}>
+      <div role="alert" className={cn("flex items-center gap-3 bg-destructive-bg px-4 py-3 text-caption text-destructive-fg", className)}>
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{error.message}</span>
         <Button size="sm" variant="outline" onClick={onRetry}>
           <RotateCw aria-hidden="true" />
@@ -34,7 +35,7 @@ export function RunLogView({ taskId, log, error, onRetry, className }: RunLogVie
   }
   if (log === null) {
     return (
-      <div className={cn("flex flex-col gap-2 rounded-lg border bg-code p-3", className)} aria-busy="true" aria-label="Loading the log">
+      <div className={cn("flex flex-col gap-2 bg-code p-4", className)} aria-busy="true" aria-label="Loading the log">
         <Skeleton className="h-3 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
         <Skeleton className="h-3 w-2/3" />
@@ -42,9 +43,9 @@ export function RunLogView({ taskId, log, error, onRetry, className }: RunLogVie
     )
   }
   return (
-    <div className={cn("flex min-h-0 flex-col gap-1.5", className)}>
+    <div className={cn("flex min-h-0 flex-col bg-code", className)}>
       {log.truncated && (
-        <p className="shrink-0 text-caption text-muted-foreground">
+        <p className="shrink-0 border-b border-hairline px-4 py-2 text-caption text-muted-foreground">
           Showing the last {formatBytes(MAX_LOG_BYTES)} of {formatBytes(log.size)}. Full log:{" "}
           <code className="font-mono text-foreground-secondary [overflow-wrap:anywhere]">
             ~/.tloop/logs/{taskId}/{log.file}
@@ -54,7 +55,7 @@ export function RunLogView({ taskId, log, error, onRetry, className }: RunLogVie
       <pre
         tabIndex={0}
         aria-label="Run log"
-        className="min-h-0 flex-1 overflow-auto rounded-lg border bg-code p-3 font-mono text-xs/relaxed whitespace-pre-wrap text-foreground-secondary [overflow-wrap:anywhere]"
+        className="min-h-0 flex-1 overflow-auto p-4 font-mono focus-visible:-outline-offset-2 text-xs/relaxed whitespace-pre-wrap text-foreground-secondary [overflow-wrap:anywhere]"
       >
         {log.content.trimEnd() || "(empty log)"}
       </pre>
@@ -77,20 +78,22 @@ export function RunLogPanel({ taskId, run, now, onClose, fill }: { taskId: strin
   }, [onClose])
 
   return (
-    <section aria-label={`Log of the run at ${run.startedAt.replace("T", " ")}`} className={cn("flex flex-col gap-2", fill ? "min-h-0 flex-1" : "")}>
-      <div className="flex shrink-0 items-center gap-3">
-        <RunStatusLabel status={run.status} />
-        <span className="text-caption text-foreground-secondary">{clockTime(runDate(run.startedAt), now)}</span>
-        <span className={cn("font-mono text-caption", run.status === "failed" ? "text-destructive-fg" : "text-muted-foreground")}>{runOutcome(run)}</span>
-        <code className="hidden min-w-0 truncate font-mono text-overline text-faint sm:inline">{run.file}</code>
-        <span className="ms-auto flex items-center gap-1">
-          <CopyButton text={log?.content ?? null} label="Copy log" />
-          <Button variant="ghost" size="icon-sm" aria-label="Close log" onClick={onClose}>
-            <X aria-hidden="true" />
-          </Button>
-        </span>
-      </div>
-      <RunLogView taskId={taskId} log={log} error={error} onRetry={retry} className={fill ? "min-h-0 flex-1" : "max-h-[60vh]"} />
+    <section aria-label={`Log of the run at ${run.startedAt.replace("T", " ")}`} className={cn("flex flex-col", fill && "min-h-0 flex-1")}>
+      <Card className={cn(fill && "min-h-0 flex-1")}>
+        <CardHeader className="pe-2">
+          <RunStatusLabel status={run.status} />
+          <span className="text-caption text-foreground-secondary">{clockTime(runDate(run.startedAt), now)}</span>
+          <span className={cn("font-mono text-caption", run.status === "failed" ? "text-destructive-fg" : "text-muted-foreground")}>{runOutcome(run)}</span>
+          <code className="hidden min-w-0 truncate font-mono text-overline text-faint sm:inline">{run.file}</code>
+          <span className="ms-auto flex items-center gap-1">
+            <CopyButton text={log?.content ?? null} label="Copy log" />
+            <Button variant="ghost" size="icon-sm" aria-label="Close log" onClick={onClose}>
+              <X aria-hidden="true" />
+            </Button>
+          </span>
+        </CardHeader>
+        <RunLogView taskId={taskId} log={log} error={error} onRetry={retry} className={fill ? "min-h-0 flex-1" : "max-h-[60vh]"} />
+      </Card>
     </section>
   )
 }

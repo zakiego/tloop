@@ -138,7 +138,7 @@ export function TaskFormDialog({ open, onOpenChange, task, onSave }: TaskFormDia
   return (
     <>
       <Dialog open={open} onOpenChange={requestClose}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg" showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{task ? "Edit task" : "New task"}</DialogTitle>
           </DialogHeader>

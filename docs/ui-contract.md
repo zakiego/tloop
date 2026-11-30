@@ -22,16 +22,16 @@ Sized for 1,000 tasks and tens of thousands of runs.
 - Wide screens (768px and up): two panes that scroll on their own, no floating card. The left pane is the task list, 360px wide (400px from 1024px). The right pane is the open task, or a quiet "Select a task" when none is open. With no tasks at all, the empty state spans both panes.
 - List toolbar: search (name, command or ID, `/` focuses it), line tabs with counts (All, Failing, Running, Stopped, Disabled, where Failing means the last run failed), and a sort (Last run, Failing first, Name, Most runs). Search, filter, sort and the open task live in the URL (`?q=&filter=&sort=&task=`).
 - List rows are 64px and virtualized: status icon, name, interval, a 20-tick history strip, and the last run's time and exit code. ↑ and ↓ move between tasks (and open them on a wide screen), Home and End jump.
-- The open task: name (up to two lines), status, ID, and the actions (Start or Stop, Run now, Edit, Delete). Below it, line tabs for Runs and Details.
+- The open task: name (up to two lines), status, ID, and the actions (Start or Stop, Run now, Edit, Delete). Below it, line tabs with an icon each for Runs and Details. Everything under the tabs sits in raised cards with a 1px ring and a 12px radius. History, the runs table and the log have a darker header strip for their label and actions.
 - Runs: a strip of the last 120 runs (each tick opens that run, the table is the keyboard way to do the same), filter tabs All, Failed and Skipped with counts, and the runs table, 50 at a time with "Load older". A run's log opens below the table, which then shrinks to about 40% of the pane, so the list of runs stays in view while the log gets the full width long lines need. The log wraps, scrolls on its own, has a copy button, closes with Escape, and says "Showing the last 256 KB of 6.0 MB" with the file's path when the server cut it.
-- Details: the command clamped to 8 lines with "Show all", interval, hours, folder (middle-truncated, the full path on hover), created, ID, logs path and plist path.
+- Details: one card of rows split by hairlines, label beside value (above it on a phone): the command clamped to 8 lines with "Show all", interval, hours, folder (middle-truncated, the full path on hover), created, ID, logs path and plist path.
 - Phones (under 768px): the list alone. Opening a task pushes it as its own page with a "Tasks" back button, and the browser's Back closes it. No drawer.
 - The new and edit form is a dialog.
 - Dark only, on the site's neutrals and its cyan accent `#5ccfe6`. Inter at 400, 510 and 590, Geist Mono for machine values. Numbers use separators (8,640) and nouns their plural ("1 run", "8,640 runs").
 
 ## Rules (counted at the finish gate)
 
-- One accent hue, cyan. Green, red and amber only where they carry a run's status (ok, failed, skipped).
+- One accent hue, cyan. Green, red and amber only where they carry a run's status (ok, failed, skipped). Field borders stay quiet (`--input`), close to the card rings, and focus brightens the border to a neutral gray instead of the cyan ring.
 - Radius steps from `docs/style/ui.md` only: 4, 6, 8, 12 and 9999.
 - Mono for every machine value: IDs, commands, intervals, hours, paths, file names and exit codes.
 - A status is an icon and a word, never color alone. A task loaded in launchd is "running"; a run still going is "in progress".
@@ -54,4 +54,4 @@ The list and the open task refresh every 10 seconds while the page is visible, a
 
 ## Motion
 
-Small and fast, behind `prefers-reduced-motion: no-preference`: the tab underline slides in 200 ms, the dialog fades and scales in, rows don't animate on refresh or scroll. Hover never moves layout.
+Small and fast, behind `prefers-reduced-motion: no-preference`: the tab underline slides in 200 ms, the dialog fades and scales in, 16px from the top on a phone and 64px from 640px up, rows don't animate on refresh or scroll. Hover and press change the fill at once, with no transition and no scale. The select list appears in one frame. Hover never moves layout.

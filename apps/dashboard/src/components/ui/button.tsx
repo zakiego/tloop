@@ -1,11 +1,11 @@
 /**
  * The button, on ui-sdk's Button, styled for this dashboard.
  *
- * Linear's button: a 32px pill with a 13px label at weight 510, on a phone
- * too. Every variant presses to 0.97 on a transition, so a release mid-press
- * eases back instead of snapping. `static` turns that off where motion would
- * distract. Focus is not styled here: one unlayered rule in index.css draws
- * the ring for every control, so no variant can forget it.
+ * 32px tall with a 13px label at weight 510, on a phone too, and an 8px
+ * radius like the inputs beside it. Hover and press change the fill at once,
+ * with no transition and no scale, the way the Cloudflare dashboard does.
+ * Focus is not styled here: one unlayered rule in app.css draws the ring for
+ * every control, so no variant can forget it.
  */
 
 import * as React from "react"
@@ -16,7 +16,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn, cnState } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding text-caption font-medium whitespace-nowrap transition-[scale,background-color,color,box-shadow,opacity] duration-150 ease-out outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-caption font-medium whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -34,7 +34,6 @@ const buttonVariants = cva(
           "bg-destructive-solid text-white shadow-[0_1px_2px_oklch(0_0_0/0.12)] hover:bg-destructive-solid-hover",
         "destructive-ghost":
           "text-destructive-fg hover:bg-destructive-bg",
-        // Links skip the press scale (it would move the text), so they dim instead.
         link: "h-auto! px-0! text-primary-fg underline decoration-from-font underline-offset-[3px] [text-underline-position:from-font] hover:decoration-2 active:opacity-70",
       },
       size: {
@@ -60,28 +59,19 @@ const buttonVariants = cva(
 
 type ButtonVariant = VariantProps<typeof buttonVariants>
 
-function buttonClass(
-  variant: ButtonVariant["variant"],
-  size: ButtonVariant["size"],
-  isStatic: boolean
-) {
-  return cn(
-    buttonVariants({ variant, size }),
-    !isStatic && variant !== "link" && "active:not-disabled:not-aria-disabled:scale-[0.97]"
-  )
+function buttonClass(variant: ButtonVariant["variant"], size: ButtonVariant["size"]) {
+  return buttonVariants({ variant, size })
 }
 
 function Button({
   className,
   variant = "default",
   size = "default",
-  static: isStatic = false,
   ...props
-}: React.ComponentProps<typeof ButtonPrimitive> &
-  VariantProps<typeof buttonVariants> & { static?: boolean }) {
+}: React.ComponentProps<typeof ButtonPrimitive> & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
-      className={cnState(buttonClass(variant, size, isStatic), className)}
+      className={cnState(buttonClass(variant, size), className)}
       {...props}
     />
   )
@@ -94,13 +84,13 @@ type ButtonProps = React.ComponentProps<typeof Button>
 // would show up twice to agents.
 function partRender<R>(render: R): R {
   if (!React.isValidElement<ButtonProps>(render) || render.type !== Button) return render
-  const { className, variant = "default", size = "default", static: isStatic = false, render: inner, ...rest } =
+  const { className, variant = "default", size = "default", render: inner, ...rest } =
     render.props
   return (
     <PlainButton
       {...(rest as React.ComponentProps<"button">)}
       inner={inner}
-      className={cn(buttonClass(variant, size, isStatic), className as string | undefined)}
+      className={cn(buttonClass(variant, size), className as string | undefined)}
     />
   ) as R
 }

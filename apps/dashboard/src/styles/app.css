@@ -19,8 +19,8 @@
   --text-xs--letter-spacing: 0;
   --text-sm--letter-spacing: -0.008em;
   --text-base--letter-spacing: -0.011em;
-  --text-title: 1.25rem;
-  --text-title--line-height: 1.33;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.4;
   --text-title--font-weight: 590;
   --text-title--letter-spacing: -0.012em;
   --text-heading: 0.9375rem;
@@ -73,6 +73,9 @@
   --color-warning-border: var(--amber-line);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-line: var(--line);
+  --color-hairline: var(--hairline);
+  --color-strip: var(--strip);
   --color-input: var(--input);
   --color-ring: var(--brand);
 
@@ -101,7 +104,12 @@
   --accent: #232326;
   --border: #23252a;
   --border-strong: #34343a;
-  --input: #66696f;
+  /* Rings around raised surfaces, hairlines inside them, and the darker
+     strip their headers and footers sit on. */
+  --line: #2a2c31;
+  --hairline: #1c1d20;
+  --strip: #070808;
+  --input: #3e3e44;
   --brand: #5ccfe6;
 
   --primary: #e5e5e6;
@@ -171,6 +179,13 @@
 :focus-visible {
   outline: 1px solid var(--brand);
   outline-offset: 2px;
+}
+
+/* Fields show focus on their own border in a neutral tone, never the cyan
+   ring. An invalid field keeps its red border. */
+:is(input, textarea, [data-slot="select-trigger"]):not([aria-invalid="true"]):focus-visible {
+  outline: none;
+  border-color: var(--muted-foreground);
 }
 
 .skeleton-shimmer {

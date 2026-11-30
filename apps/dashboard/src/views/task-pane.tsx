@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { ArrowLeft, CircleAlert, Pencil, Play, Square, Trash2, Zap } from "lucide-react"
+import { ArrowLeft, CircleAlert, History, Info, Pencil, Play, Square, Trash2, Zap } from "lucide-react"
 import type { Task } from "@/lib/api"
 import { TaskStatusLabel } from "@/components/status"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -133,9 +133,13 @@ export function TaskPane({
       <Tabs value={tab} onValueChange={(value) => value && setTab(value as "runs" | "details")} className={cn("mt-3 flex flex-col", fill && "min-h-0 flex-1")}>
         <TabsList aria-label="Task sections" className="px-4 sm:px-6">
           <TabsTab value="runs" count={task.runCount}>
+            <History aria-hidden="true" />
             Runs
           </TabsTab>
-          <TabsTab value="details">Details</TabsTab>
+          <TabsTab value="details">
+            <Info aria-hidden="true" />
+            Details
+          </TabsTab>
         </TabsList>
         <TabsPanel value="runs" className={cn("px-4 py-4 sm:px-6", fill && "flex min-h-0 flex-1 flex-col not-data-selected:hidden")}>
           <RunsTab key={task.id} task={task} now={now} fill={fill} refreshKey={triggered} />
