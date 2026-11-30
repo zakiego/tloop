@@ -1,17 +1,19 @@
-name: Publish to npm
+name: Publish
 
 # A version tag (vX.Y.Z, put on the merged release PR by
-# `node scripts/release.ts tag-merged`) publishes the CLI to npm as @zakiego/tloop@X.Y.Z.
-# This repo makes no GitHub Releases, so the tag is the trigger.
+# `node scripts/release.ts tag-merged`) builds tloop as a binary for both kinds
+# of Mac, publishes it to npm as @zakiego/tloop@X.Y.Z, and attaches the binaries
+# to a GitHub Release for that tag.
 on:
   push:
     tags: ["v*.*.*"]
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # A Mac, so the binaries get signed where they're built.
+    runs-on: macos-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v7
@@ -31,12 +33,51 @@ jobs:
           version="$(node -p 'require("./package.json").version')"
           if [ "v$version" != "$TAG" ]; then echo "tag $TAG doesn't match package.json $version"; exit 1; fi
 
-      - name: Typecheck
-        run: pnpm typecheck
+      - name: Typecheck and test
+        run: pnpm typecheck && pnpm test
 
-      - name: Build
+      - name: Build the binaries
         run: pnpm build
 
-      - run: npm publish --provenance --access public
+      - name: The binary runs and carries the dashboard
+        run: |
+          set -euo pipefail
+          bin=dist/binary/tloop-darwin-arm64
+          [ "$($bin --version)" = "${GITHUB_REF_NAME#v}" ]
+          $bin dashboard --no-open --port 4897 > dashboard.log &
+          for _ in $(seq 20); do grep -q token= dashboard.log && break; sleep 0.5; done
+          curl -fsS -H "Host: 127.0.0.1:4897" http://127.0.0.1:4897/ | grep -q '<div id="root">'
+          kill %1
+
+      - name: Stage the npm packages
+        run: bun scripts/binary.ts stage-npm
+
+      # The platform packages go first, since the main one lists them as
+      # optional dependencies. A rerun skips what's already on npm.
+      - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          for dir in dist/npm/tloop-darwin-* dist/npm/tloop; do
+            spec="$(node -p "const p = require('./$dir/package.json'); p.name + '@' + p.version")"
+            if npm view "$spec" version >/dev/null 2>&1; then
+              echo "$spec is already on npm"
+            else
+              (cd "$dir" && npm publish --provenance --access public)
+            fi
+          done
+
+      - name: GitHub Release with the binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist/binary
+          shasum -a 256 tloop-darwin-arm64 tloop-darwin-x64 > SHA256SUMS
+          node ../../scripts/release.ts notes > notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" tloop-darwin-arm64 tloop-darwin-x64 SHA256SUMS --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" tloop-darwin-arm64 tloop-darwin-x64 SHA256SUMS --verify-tag --title "tloop ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          fi

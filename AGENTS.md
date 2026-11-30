@@ -35,7 +35,7 @@ bun link                                  # put tloop on your PATH, running this
 bun src/cli.ts --help                     # run the CLI from source
 pnpm typecheck                            # the CLI
 pnpm test                                 # the CLI's bun tests
-pnpm build                                # bun build of the CLI into dist/
+pnpm build                                # both binaries, dashboard inside, into dist/binary (scripts/binary.ts)
 pnpm dev:site                             # site at http://localhost:4896
 bun src/cli.ts dashboard --allow-origin http://127.0.0.1:4898   # API on :4897
 pnpm dev:dashboard                        # app at http://127.0.0.1:4898: open the printed link once, then use :4898

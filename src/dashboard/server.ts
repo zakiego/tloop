@@ -9,9 +9,10 @@
 //      made on every start.
 //   3. Anything that changes state needs an Origin header that matches our own
 //      address and a JSON body, so a form on another site can't post to us.
-import { existsSync, readFileSync, statSync } from "fs";
-import { extname, join, normalize, sep } from "path";
+import { readFileSync } from "fs";
+import { extname, posix } from "path";
 import { timingSafeEqual } from "crypto";
+import type { StaticAssets } from "./assets.ts";
 import {
   TaskError,
   createTask,
@@ -38,7 +39,7 @@ export interface DashboardOptions {
   token: string;
   version: string;
   /** The built app, or null when it hasn't been built. */
-  staticDir: string | null;
+  assets: StaticAssets | null;
   /** The port the server listens on, read per request since it can be picked at random. */
   port: () => number;
   /** Extra origins allowed to change state, for the Vite dev server. */
@@ -197,8 +198,8 @@ async function api(req: Request, path: string, opts: DashboardOptions): Promise<
   return problem("not found", 404);
 }
 
-function serveStatic(path: string, staticDir: string | null): Response {
-  if (!staticDir) {
+function serveStatic(path: string, assets: StaticAssets | null): Response {
+  if (!assets) {
     return respond("The dashboard app isn't built. Run `pnpm build:dashboard` in the tloop checkout, then start `tloop dashboard` again.\n", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
@@ -210,20 +211,21 @@ function serveStatic(path: string, staticDir: string | null): Response {
   } catch {
     return respond("bad path", { status: 400 });
   }
-  const rel = normalize(decoded);
-  const file = join(staticDir, rel);
-  if (file.startsWith(staticDir + sep) && existsSync(file) && statSync(file).isFile()) {
+  const rel = posix.normalize(decoded);
+  const file = assets.file(rel);
+  if (file) {
     const immutable = rel.startsWith("/assets/");
     return respond(readFileSync(file), {
       headers: {
-        "Content-Type": TYPES[extname(file)] ?? "application/octet-stream",
+        "Content-Type": TYPES[extname(rel)] ?? "application/octet-stream",
         "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "no-cache",
       },
     });
   }
-  if (rel.startsWith("/assets/")) return respond("not found", { status: 404 });
+  const index = assets.file("/index.html");
+  if (rel.startsWith("/assets/") || !index) return respond("not found", { status: 404 });
   // Any other path is a page in the app.
-  return respond(readFileSync(join(staticDir, "index.html")), {
+  return respond(readFileSync(index), {
     headers: { "Content-Type": TYPES[".html"]!, "Cache-Control": "no-cache" },
   });
 }
@@ -256,7 +258,7 @@ export function createHandler(opts: DashboardOptions): (req: Request) => Promise
 
     if (!url.pathname.startsWith("/api/")) {
       if (req.method !== "GET" && req.method !== "HEAD") return respond("method not allowed", { status: 405 });
-      return serveStatic(url.pathname, opts.staticDir);
+      return serveStatic(url.pathname, opts.assets);
     }
 
     if (!sameToken(cookie(req, SESSION_COOKIE), opts.token)) {

@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { SESSION_COOKIE, createHandler } from "./server.ts";
+import { diskAssets, embeddedAssets, useEmbeddedAssets, type StaticAssets } from "./assets.ts";
 import { createTask } from "../tasks.ts";
 import { finishedRun, resetHome, writeRun } from "../test-helpers.ts";
 
@@ -12,8 +13,8 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const SIGNED_IN = { cookie: `${SESSION_COOKIE}=${TOKEN}` };
 const FROM_DASHBOARD = { ...SIGNED_IN, origin: BASE, "content-type": "application/json" };
 
-function handler(staticDir: string | null = null) {
-  return createHandler({ token: TOKEN, version: "0.0.0", staticDir, port: () => PORT });
+function handler(assets: StaticAssets | null = null) {
+  return createHandler({ token: TOKEN, version: "0.0.0", assets, port: () => PORT });
 }
 
 function call(path: string, init: { method?: string; headers?: Record<string, string>; body?: unknown; host?: string } = {}) {
@@ -123,11 +124,30 @@ describe("the app", () => {
     mkdirSync(join(dir, "assets"));
     writeFileSync(join(dir, "index.html"), "<!doctype html><title>tloop</title>");
     writeFileSync(join(dir, "assets", "app.js"), "console.log(1)");
-    const serve = (path: string) => handler(dir)(new Request(`${BASE}${path}`, { headers: { host: `127.0.0.1:${PORT}` } }));
+    const serve = (path: string) => handler(diskAssets(dir))(new Request(`${BASE}${path}`, { headers: { host: `127.0.0.1:${PORT}` } }));
 
     expect((await serve("/assets/app.js")).headers.get("cache-control")).toContain("immutable");
     expect(await (await serve("/tasks/abc123")).text()).toContain("<title>tloop</title>");
     expect((await serve("/assets/missing.js")).status).toBe(404);
     expect(await (await serve("/%2e%2e/%2e%2e/etc/passwd")).text()).toContain("<title>tloop</title>");
+  });
+
+  test("a folder without index.html counts as not built", () => {
+    expect(diskAssets(mkdtempSync(join(tmpdir(), "tloop-app-")))).toBeNull();
+  });
+
+  test("serves the files built into the binary", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tloop-bunfs-"));
+    writeFileSync(join(dir, "index-a1b2.html"), "<!doctype html><title>embedded</title>");
+    writeFileSync(join(dir, "app-c3d4.js"), "console.log(2)");
+    expect(embeddedAssets()).toBeNull();
+    useEmbeddedAssets({ "/index.html": join(dir, "index-a1b2.html"), "/assets/app.js": join(dir, "app-c3d4.js") });
+    const serve = (path: string) => handler(embeddedAssets())(new Request(`${BASE}${path}`, { headers: { host: `127.0.0.1:${PORT}` } }));
+
+    const script = await serve("/assets/app.js");
+    expect(script.headers.get("content-type")).toContain("text/javascript");
+    expect(await script.text()).toBe("console.log(2)");
+    expect(await (await serve("/tasks/abc123")).text()).toContain("<title>embedded</title>");
+    expect((await serve("/assets/missing.js")).status).toBe(404);
   });
 });

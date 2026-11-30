@@ -13,11 +13,25 @@ tloop has no background process of its own. launchd starts each run, and your sh
 
 ## Quick start
 
-You need macOS, [Bun](https://bun.sh) to run tloop, and Node 24 with pnpm to install it. tloop isn't on npm yet, so install it from source:
+tloop runs on macOS. Install it from npm:
+
+```bash
+npm install -g @zakiego/tloop
+```
+
+npm installs a single binary for your Mac, with the dashboard built in, so you don't need Bun. The same binaries are on each [GitHub release](https://github.com/zakiego/tloop/releases): `tloop-darwin-arm64` for Apple silicon and `tloop-darwin-x64` for Intel.
+
+```bash
+curl -fsSL -o tloop https://github.com/zakiego/tloop/releases/latest/download/tloop-darwin-arm64
+chmod +x tloop && sudo mv tloop /usr/local/bin/
+```
+
+To run a checkout instead, you need [Bun](https://bun.sh) and Node 24 with pnpm:
 
 ```bash
 git clone https://github.com/zakiego/tloop && cd tloop
 pnpm install
+pnpm build:dashboard
 bun link
 ```
 
