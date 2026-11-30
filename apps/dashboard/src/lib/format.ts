@@ -51,6 +51,36 @@ export function runOutcome(run: RunSummary): string {
   return "running"
 }
 
+const numbers = new Intl.NumberFormat("en-US")
+const plurals = new Intl.PluralRules("en-US")
+
+export function formatCount(n: number): string {
+  return numbers.format(n)
+}
+
+// "1 run", "8,640 runs". Every noun here takes a plain -s.
+export function countOf(n: number, noun: string): string {
+  return `${numbers.format(n)} ${plurals.select(n) === "one" ? noun : `${noun}s`}`
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+// Paths differ at the end, so keep both ends: "/Users/…/Work Notes 2026".
+export function middleTruncate(text: string, max: number): string {
+  if (text.length <= max) return text
+  const keep = max - 1
+  const head = Math.ceil(keep * 0.4)
+  return `${text.slice(0, head)}…${text.slice(text.length - (keep - head))}`
+}
+
+export function lastRunTime(task: { lastRun: RunSummary | null }): number {
+  return task.lastRun ? runDate(task.lastRun.startedAt).getTime() : Number.NEGATIVE_INFINITY
+}
+
 export function addCommand(): string {
   return 'tloop add --name "disk-check" --cmd "df -h" --interval 1h'
 }

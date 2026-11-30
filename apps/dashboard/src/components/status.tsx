@@ -27,6 +27,11 @@ export function TaskStatusLabel({ status, className }: { status: TaskStatus; cla
   )
 }
 
+export function TaskStatusIcon({ status, className }: { status: TaskStatus; className?: string }) {
+  const { icon: Icon, className: tone } = TASK[status]
+  return <Icon role="img" aria-label={status} className={cn("size-3.5 shrink-0", tone, className)} />
+}
+
 export function RunStatusLabel({ status, className, hideWord = false }: { status: RunStatus; className?: string; hideWord?: boolean }) {
   const { icon: Icon, className: tone, label } = RUN[status]
   return (

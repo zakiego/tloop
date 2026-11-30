@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react"
 import type { Task } from "@/lib/api"
 import { api } from "@/lib/api"
-import { useRuns } from "@/hooks/use-runs"
-import { useSelectedTask } from "@/hooks/use-selected-task"
 import { useTasks } from "@/hooks/use-tasks"
+import { useViewState } from "@/hooks/use-view-state"
 import { AppHeader } from "@/components/app-header"
 import { DeleteTaskDialog } from "@/components/delete-task-dialog"
 import { SignIn } from "@/components/sign-in"
 import { TaskFormDialog, type TaskFormValues } from "@/components/task-form-dialog"
-import { TasksView } from "@/views/tasks-view"
+import { DashboardView } from "@/views/dashboard-view"
 
 export function App() {
   const { tasks, error, refresh, actions } = useTasks()
-  const [selectedId, select] = useSelectedTask()
-  const runs = useRuns(selectedId)
+  const [view, setView] = useViewState()
   const [version, setVersion] = useState<string | null>(null)
   const [form, setForm] = useState<{ open: boolean; task: Task | null }>({ open: false, task: null })
   const [deleting, setDeleting] = useState<Task | null>(null)
@@ -39,19 +37,18 @@ export function App() {
       cwd: values.cwd ?? undefined,
       hours: values.hours ?? undefined,
     })
-    select(task.id)
+    setView({ task: task.id, q: "", filter: "all" })
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <AppHeader version={version} />
-      <TasksView
+    <div className="flex h-dvh flex-col">
+      <AppHeader version={version} tasks={tasks} />
+      <DashboardView
         tasks={tasks}
         error={error}
         onRetry={() => void refresh()}
-        selectedId={selectedId}
-        onSelect={select}
-        runs={runs}
+        view={view}
+        onView={setView}
         onNew={() => setForm({ open: true, task: null })}
         onEdit={(task) => setForm({ open: true, task })}
         onDelete={setDeleting}
@@ -59,18 +56,13 @@ export function App() {
         onStop={actions.stop}
         onTrigger={actions.trigger}
       />
-      <TaskFormDialog
-        open={form.open}
-        task={form.task}
-        onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
-        onSave={save}
-      />
+      <TaskFormDialog open={form.open} task={form.task} onOpenChange={(open) => setForm((f) => ({ ...f, open }))} onSave={save} />
       <DeleteTaskDialog
         task={deleting}
         onOpenChange={(open) => !open && setDeleting(null)}
         onConfirm={async (task) => {
           await actions.remove(task.id)
-          if (selectedId === task.id) select(null)
+          if (view.task === task.id) setView({ task: null })
         }}
       />
     </div>

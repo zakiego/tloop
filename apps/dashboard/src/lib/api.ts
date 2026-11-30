@@ -23,6 +23,36 @@ export interface Task {
   status: TaskStatus
   runCount: number
   lastRun: RunSummary | null
+  /** The last 20 outcomes, oldest first. */
+  recent: RunStatus[]
+}
+
+export interface RunCounts {
+  all: number
+  ok: number
+  failed: number
+  skipped: number
+  running: number
+}
+
+export interface RunPage {
+  runs: RunSummary[]
+  /** Pass as `before` for the next page, or null when there's nothing older. */
+  next: string | null
+  counts: RunCounts
+}
+
+export interface RunLog {
+  file: string
+  content: string
+  size: number
+  truncated: boolean
+}
+
+export interface RunQuery {
+  limit?: number
+  before?: string
+  status?: RunStatus
 }
 
 export interface TaskInput {
@@ -50,7 +80,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export interface ApiRequest {
+  method?: string
+  body?: unknown
+}
+
+async function request<T>(path: string, init: ApiRequest = {}): Promise<T> {
   let res: Response
   try {
     res = await fetch(path, {
@@ -80,8 +115,11 @@ export const api = {
   start: (id: string) => request<{ task: Task }>(`${task(id)}/start`, { method: "POST" }).then((r) => r.task),
   stop: (id: string) => request<{ task: Task }>(`${task(id)}/stop`, { method: "POST" }).then((r) => r.task),
   trigger: (id: string) => request<{ task: Task }>(`${task(id)}/trigger`, { method: "POST" }).then((r) => r.task),
-  runs: (id: string, limit = 50) =>
-    request<{ runs: RunSummary[] }>(`${task(id)}/runs?limit=${limit}`).then((r) => r.runs),
-  run: (id: string, file: string) =>
-    request<{ file: string; content: string }>(`${task(id)}/runs/${encodeURIComponent(file)}`).then((r) => r.content),
+  runs: (id: string, query: RunQuery = {}) => {
+    const params = new URLSearchParams({ limit: String(query.limit ?? 50) })
+    if (query.before) params.set("before", query.before)
+    if (query.status) params.set("status", query.status)
+    return request<RunPage>(`${task(id)}/runs?${params}`)
+  },
+  run: (id: string, file: string) => request<RunLog>(`${task(id)}/runs/${encodeURIComponent(file)}`),
 }
