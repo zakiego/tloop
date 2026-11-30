@@ -16,13 +16,13 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSy
 import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 
-// The npm registry refuses the bare name "tloop" as too close to "plop".
-const NPM_NAME = "@zakiego/tloop"
 const TARGETS = ["darwin-arm64", "darwin-x64"] as const
 type Target = (typeof TARGETS)[number]
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as Record<string, unknown> & { version: string }
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as Record<string, unknown> & { name: string; version: string }
+// The root package's name, @zakiego/tloop. The platform packages add -darwin-<arch>.
+const NPM_NAME = pkg.name
 const DASHBOARD = join(root, "apps/dashboard/dist")
 const OUT = join(root, "dist/binary")
 const NPM_OUT = join(root, "dist/npm")
