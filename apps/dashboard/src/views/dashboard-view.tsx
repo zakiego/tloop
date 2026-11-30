@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react"
-import { MousePointerClick } from "lucide-react"
+import { CircleAlert, MousePointerClick } from "lucide-react"
 import type { ApiError, Task } from "@/lib/api"
 import type { ViewState } from "@/hooks/use-view-state"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { filterCounts } from "@/lib/filter"
 import { countOf, formatCount } from "@/lib/format"
-import { TaskListPane } from "@/views/task-list-pane"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { NoTasks, TaskListPane } from "@/views/task-list-pane"
 import { TaskPane, type TaskActionsProps } from "@/views/task-pane"
 
 export interface DashboardViewProps extends TaskActionsProps {
@@ -62,6 +64,29 @@ export function DashboardView({ tasks, error, onRetry, view, onView, onNew, ...a
       now={now}
     />
   )
+
+  // No tasks yet: one empty state across the whole screen, not squeezed into the list column.
+  if (wide && tasks?.length === 0) {
+    return (
+      <main className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-6">
+        <div className="flex w-full max-w-md flex-col gap-3">
+          {error && (
+            <Alert variant="warning">
+              <CircleAlert aria-hidden="true" />
+              <AlertTitle>Couldn't refresh</AlertTitle>
+              <AlertDescription>{error.message}</AlertDescription>
+              <AlertAction>
+                <Button size="sm" variant="outline" onClick={onRetry}>
+                  Retry
+                </Button>
+              </AlertAction>
+            </Alert>
+          )}
+          <NoTasks onNew={onNew} className="m-0 w-full" />
+        </div>
+      </main>
+    )
+  }
 
   if (!wide) {
     return (

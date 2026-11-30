@@ -71,7 +71,8 @@ export function TaskListPane(props: TaskListPaneProps) {
 
   return (
     <section aria-label="Tasks" className="flex min-h-0 flex-col">
-      <div className={cn("flex shrink-0 flex-col gap-2 border-b px-3 pt-3", tasks?.length === 0 && "pb-3")}>
+      {/* No tasks: nothing to search, filter or sort, and the empty state has New task. */}
+      <div className={cn("flex shrink-0 flex-col gap-2 border-b px-3 pt-3", tasks?.length === 0 && "hidden")}>
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
@@ -103,7 +104,7 @@ export function TaskListPane(props: TaskListPaneProps) {
             <Plus aria-hidden="true" />
           </Button>
         </div>
-        <div className={cn("flex items-end gap-2", tasks?.length === 0 && "hidden")}>
+        <div className="flex items-end gap-2">
           <Tabs value={filter} onValueChange={(value) => value && onView({ filter: value as Filter })} className="min-w-0 flex-1">
             <TabsList aria-label="Filter tasks" className="border-b-0 max-sm:pe-6 max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
               {FILTER_TABS.map((tab) => (
@@ -283,10 +284,10 @@ function ListSkeleton() {
   )
 }
 
-function NoTasks({ onNew }: { onNew: () => void }) {
+export function NoTasks({ onNew, className }: { onNew: () => void; className?: string }) {
   const command = addCommand()
   return (
-    <Empty className="m-3 w-auto border bg-panel">
+    <Empty className={cn("m-3 w-auto border bg-panel", className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Terminal aria-hidden="true" />

@@ -142,7 +142,9 @@ describe("the task list", () => {
     expect(await screen.findByText("No tasks yet")).toBeTruthy()
     expect(screen.getByText((_, el) => el?.tagName === "CODE" && el.textContent === 'tloop add --name "disk-check" --cmd "df -h" --interval 1h')).toBeTruthy()
     expect(screen.getByRole("button", { name: "Copy command" })).toBeTruthy()
-    expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(2)
+    // Nothing to search yet, so the empty state's New task is the only one.
+    expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(1)
+    expect(screen.queryByRole("searchbox")).toBeNull()
   })
 
   test("says to open the printed link when the API answers 401", async () => {
@@ -226,6 +228,12 @@ describe("on a phone", () => {
   })
 })
 
+// The empty state's New task, once the list has loaded.
+async function openNewTask(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByText("No tasks yet")
+  await user.click(screen.getByRole("button", { name: "New task" }))
+}
+
 describe("the task form", () => {
   test("posts the new task as JSON", async () => {
     const user = userEvent.setup()
@@ -237,7 +245,7 @@ describe("the task form", () => {
     })
     render(<App />)
 
-    await user.click((await screen.findAllByRole("button", { name: "New task" }))[0]!)
+    await openNewTask(user)
     await user.type(await screen.findByRole("textbox", { name: "Name" }), "disk-check")
     await user.type(screen.getByRole("textbox", { name: "Command" }), "df -h /")
     await user.type(screen.getByRole("textbox", { name: "Folder (optional)" }), "~/notes")
@@ -258,7 +266,7 @@ describe("the task form", () => {
     })
     render(<App />)
 
-    await user.click((await screen.findAllByRole("button", { name: "New task" }))[0]!)
+    await openNewTask(user)
     await user.type(await screen.findByRole("textbox", { name: "Name" }), "pull")
     await user.type(screen.getByRole("textbox", { name: "Command" }), "git pull")
     const folder = screen.getByRole("textbox", { name: "Folder (optional)" })
@@ -275,7 +283,7 @@ describe("the task form", () => {
     const fetchMock = mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [] } }) })
     render(<App />)
 
-    await user.click((await screen.findAllByRole("button", { name: "New task" }))[0]!)
+    await openNewTask(user)
     await user.click(await screen.findByRole("button", { name: "Create task" }))
 
     expect(await screen.findByText("Give the task a name.")).toBeTruthy()
