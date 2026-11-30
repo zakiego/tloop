@@ -1,0 +1,204 @@
+@layer ui-sdk;
+
+@import "tailwindcss" source("..");
+@import "tw-animate-css";
+/* Self-hosted: the dashboard runs offline on 127.0.0.1 and its CSP only allows 'self'. */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Inter Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-weight-medium: 510;
+  --font-weight-semibold: 590;
+  --font-weight-bold: 590;
+
+  --text-xs--letter-spacing: 0;
+  --text-sm--letter-spacing: -0.008em;
+  --text-base--letter-spacing: -0.011em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.33;
+  --text-title--font-weight: 590;
+  --text-title--letter-spacing: -0.012em;
+  --text-heading: 0.9375rem;
+  --text-heading--line-height: 1.4;
+  --text-heading--font-weight: 590;
+  --text-heading--letter-spacing: -0.011em;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: -0.006em;
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1.4;
+  --text-overline--font-weight: 510;
+
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-code: var(--code);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-fg: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-destructive: var(--red);
+  --color-destructive-bg: var(--red-bg);
+  --color-destructive-border: var(--red-line);
+  --color-destructive-fg: var(--red-text);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-destructive-solid-hover: var(--destructive-solid-hover);
+  --color-success: var(--green);
+  --color-success-fg: var(--green-text);
+  --color-success-bg: var(--green-bg);
+  --color-warning: var(--amber);
+  --color-warning-fg: var(--amber-text);
+  --color-warning-bg: var(--amber-bg);
+  --color-warning-border: var(--amber-line);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--brand);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+}
+
+/* The site's dark neutrals and its one accent, cyan. Green, red and amber
+   only ever mark a run's status. Dark only, like the site. */
+:root {
+  --background: #08090a;
+  --panel: #0f1011;
+  --card: #0f1011;
+  --popover: #18191b;
+  --code: #0b0c0d;
+  --foreground: #f7f8f8;
+  --foreground-secondary: #d0d6e0;
+  --muted: #1c1c1f;
+  --muted-foreground: #8a8f98;
+  --faint: #62666d;
+  --secondary: #1c1c1f;
+  --secondary-hover: #191a1b;
+  --accent: #232326;
+  --border: #23252a;
+  --border-strong: #34343a;
+  --input: #3e3e44;
+  --brand: #5ccfe6;
+
+  --primary: #e5e5e6;
+  --primary-hover: #ffffff;
+  --primary-foreground: #08090a;
+
+  --red-bg: rgb(235 87 87 / 0.1);
+  --red-line: rgb(235 87 87 / 0.28);
+  --red: #eb5757;
+  --red-text: #f08484;
+  --destructive-solid: #c8393e;
+  --destructive-solid-hover: #b23338;
+  --green-bg: rgb(39 166 68 / 0.1);
+  --green: #27a644;
+  --green-text: #4cb782;
+  --amber-bg: rgb(240 191 0 / 0.08);
+  --amber-line: rgb(240 191 0 / 0.26);
+  --amber: #f0bf00;
+  --amber-text: #f2c94c;
+
+  --shadow-border: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-elevated: 0 0 0 1px #23252a, 0 7px 32px rgb(0 0 0 / 0.45);
+  --shadow-button:
+    inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 4px 4px rgb(0 0 0 / 0.1);
+  --skeleton-highlight: rgb(255 255 255 / 0.05);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv01", "ss03";
+    -webkit-tap-highlight-color: transparent;
+    caret-color: var(--brand);
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  :where(a, button, [role="button"], label, summary) {
+    touch-action: manipulation;
+  }
+  svg.lucide {
+    stroke-width: 1.5;
+  }
+  ::selection {
+    background-color: color-mix(in lch, var(--brand), black 10%);
+    color: var(--background);
+  }
+  code,
+  kbd,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+}
+
+/* One focus ring for every control, unlayered so no component can drop it. */
+:focus-visible {
+  outline: 1px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer {
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

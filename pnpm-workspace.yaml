@@ -1,5 +1,6 @@
 packages:
   - apps/site
+  - apps/dashboard
 
 allowBuilds:
   esbuild: true

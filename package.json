@@ -16,7 +16,7 @@
   "bin": {
     "tloop": "./bin/tloop"
   },
-  "files": ["bin", "src"],
+  "files": ["bin", "src", "apps/dashboard/dist"],
   "packageManager": "pnpm@12.8.1",
   "engines": {
     "node": ">=24.16.0"
@@ -25,6 +25,9 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "build": "bun build ./src/cli.ts --target=bun --outdir=./dist",
+    "dev:dashboard": "pnpm --filter @tloop/dashboard dev",
+    "build:dashboard": "pnpm --filter @tloop/dashboard build",
+    "prepublishOnly": "pnpm build:dashboard",
     "dev:site": "pnpm --filter @tloop/site dev",
     "build:site": "pnpm --filter @tloop/site build",
     "check:style": "bash scripts/check-style.sh",
