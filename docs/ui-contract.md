@@ -27,11 +27,11 @@ Sized for 1,000 tasks and tens of thousands of runs.
 - Details: one card of rows split by hairlines, label beside value (above it on a phone): the command clamped to 8 lines with "Show all", interval, hours, folder (middle-truncated, the full path on hover), created, ID, logs path and plist path.
 - Phones (under 768px): the list alone. Opening a task pushes it as its own page with a "Tasks" back button, and the browser's Back closes it. No drawer.
 - The new and edit form is a dialog.
-- Dark only, on a gray ramp with no hue. Cyan stays on the tloop mark alone. Inter at 400, 510 and 590, Geist Mono for machine values. Numbers use separators (8,640) and nouns their plural ("1 run", "8,640 runs").
+- Dark only, on the site's neutrals and its cyan accent `#5ccfe6`. Inter at 400, 510 and 590, Geist Mono for machine values. Numbers use separators (8,640) and nouns their plural ("1 run", "8,640 runs").
 
 ## Rules (counted at the finish gate)
 
-- Color only when something's wrong: red for a failed run, amber for a skipped one. An ok run is a gray tick, and the accent (focus, selection, running) is near white.
+- One accent hue, cyan. Green, red and amber only where they carry a run's status (ok, failed, skipped). Field borders stay quiet (`--input`), close to the card rings.
 - Radius steps from `docs/style/ui.md` only: 4, 6, 8, 12 and 9999.
 - Mono for every machine value: IDs, commands, intervals, hours, paths, file names and exit codes.
 - A status is an icon and a word, never color alone. A task loaded in launchd is "running"; a run still going is "in progress".
