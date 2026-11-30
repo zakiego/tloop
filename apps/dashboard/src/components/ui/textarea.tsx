@@ -7,7 +7,7 @@ function Textarea({ className, ...props }: React.ComponentProps<typeof TextareaP
   return (
     <TextareaPrimitive
       className={cnState(
-        "flex field-sizing-content min-h-16 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none placeholder:text-muted-foreground hover:border-foreground/60 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
+        "flex field-sizing-content min-h-16 w-full rounded-lg border border-input bg-background px-2.5 py-2 text-base outline-none placeholder:text-muted-foreground hover:border-foreground/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
         className
       )}
       {...props}
