@@ -9,6 +9,7 @@ import { registerStop } from "./stop.ts";
 import { registerLogs } from "./logs.ts";
 import { registerRun } from "./run.ts";
 import { registerTrigger } from "./trigger.ts";
+import { registerDashboard } from "./dashboard.ts";
 
 export function registerCommands(program: Command): void {
   registerAdd(program);
@@ -21,4 +22,5 @@ export function registerCommands(program: Command): void {
   registerLogs(program);
   registerRun(program);
   registerTrigger(program);
+  registerDashboard(program);
 }

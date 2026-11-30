@@ -1,13 +1,36 @@
-import { writeFileSync, unlinkSync, existsSync } from "fs";
+import { writeFileSync, unlinkSync, existsSync, mkdirSync } from "fs";
 import { TLOOP_DIR, LOGS_DIR, PLIST_PREFIX, type TaskConfig } from "./types";
 import { parseInterval } from "./config";
+
+export interface LaunchctlResult {
+  exitCode: number;
+  stdout: string;
+}
+
+export type Launchctl = (args: string[]) => LaunchctlResult;
+
+function runLaunchctl(args: string[]): LaunchctlResult {
+  const result = Bun.spawnSync(["launchctl", ...args]);
+  return { exitCode: result.exitCode ?? 1, stdout: result.stdout.toString() };
+}
+
+let launchctl: Launchctl = runLaunchctl;
+
+// Tests run on Linux CI, where there's no launchctl, so they swap in a fake.
+export function setLaunchctl(fake: Launchctl | null): void {
+  launchctl = fake ?? runLaunchctl;
+}
+
+function launchAgentsDir(): string {
+  return `${process.env.HOME}/Library/LaunchAgents`;
+}
 
 function plistLabel(taskId: string): string {
   return `${PLIST_PREFIX}.${taskId}`;
 }
 
 function plistPath(taskId: string): string {
-  return `${process.env.HOME}/Library/LaunchAgents/${plistLabel(taskId)}.plist`;
+  return `${launchAgentsDir()}/${plistLabel(taskId)}.plist`;
 }
 
 function runnerPath(): string {
@@ -137,18 +160,18 @@ export function installPlist(task: TaskConfig): void {
   generateRunnerScript();
   const plist = generatePlist(task);
   const path = plistPath(task.id);
+  mkdirSync(launchAgentsDir(), { recursive: true });
   writeFileSync(path, plist);
 }
 
 export function loadTask(taskId: string): void {
-  const path = plistPath(taskId);
-  Bun.spawnSync(["launchctl", "load", path]);
+  launchctl(["load", plistPath(taskId)]);
 }
 
 export function unloadTask(taskId: string): void {
   const path = plistPath(taskId);
   if (existsSync(path)) {
-    Bun.spawnSync(["launchctl", "unload", path]);
+    launchctl(["unload", path]);
   }
 }
 
@@ -160,16 +183,23 @@ export function removePlist(taskId: string): void {
   }
 }
 
+/** IDs of every tloop job launchd has loaded, from one `launchctl list`. */
+export function loadedTaskIds(): Set<string> {
+  const ids = new Set<string>();
+  const prefix = `${PLIST_PREFIX}.`;
+  for (const line of launchctl(["list"]).stdout.split("\n")) {
+    const label = line.split("\t").pop()?.trim() ?? "";
+    if (label.startsWith(prefix)) ids.add(label.slice(prefix.length));
+  }
+  return ids;
+}
+
 export function isTaskLoaded(taskId: string): boolean {
-  const label = plistLabel(taskId);
-  const result = Bun.spawnSync(["launchctl", "list"]);
-  const output = result.stdout.toString();
-  return output.includes(label);
+  return loadedTaskIds().has(taskId);
 }
 
 export function triggerTask(taskId: string): boolean {
   const label = plistLabel(taskId);
   const uid = Bun.spawnSync(["id", "-u"]).stdout.toString().trim();
-  const result = Bun.spawnSync(["launchctl", "kickstart", `gui/${uid}/${label}`]);
-  return result.exitCode === 0;
+  return launchctl(["kickstart", `gui/${uid}/${label}`]).exitCode === 0;
 }

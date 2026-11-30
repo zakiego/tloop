@@ -18,6 +18,7 @@ There's no daemon of its own and no network. launchd does the scheduling, and tl
 - One log file per run under `~/.tloop/logs/<id>/`, with the command, its output and the exit code. `tloop logs <id> --last 5` prints the newest five.
 - `tloop run` tries a task once in your terminal. `tloop trigger` asks launchd to run it now, logged like a scheduled run.
 - `start` and `stop` load and unload a task without losing it, and `edit` changes it in place.
+- `tloop dashboard` opens a web dashboard on 127.0.0.1 to manage tasks and read their logs from the browser. It runs until you press Ctrl-C.
 
 ## How it works
 
@@ -32,6 +33,7 @@ You need macOS, [Bun](https://bun.sh) and [pnpm](https://pnpm.io). tloop isn't o
 ```bash
 git clone https://github.com/zakiego/tloop && cd tloop
 pnpm install
+pnpm build:dashboard
 bun link
 ```
 
@@ -57,22 +59,23 @@ Everything is a flag on `tloop add` or `tloop edit <id>`:
 | `--cwd <dir>` | no | The working directory for the command |
 | `--hours <start-end>` | no | Only run from `start`:00 to just before `end`:00, 24-hour clock |
 
-The other commands are `list` (`ls`), `info` (`inspect`), `start`, `stop`, `run`, `trigger`, `logs` (`log`) and `remove` (`rm`). The [command docs](https://tloop.zakiego.com/docs/commands) cover each one.
+The other commands are `list` (`ls`), `info` (`inspect`), `start`, `stop`, `run`, `trigger`, `logs` (`log`), `remove` (`rm`) and `dashboard`. The [command docs](https://tloop.zakiego.com/docs/commands) cover each one.
 
 ## Deployment
 
-There's nothing to deploy. tloop runs on the Mac you install it on, and each task is a launchd agent in your user session, so it runs while you're logged in.
+There's nothing to deploy. tloop runs on the Mac you install it on, and each task is a launchd agent in your user session, so it runs while you're logged in. The dashboard only listens on 127.0.0.1 and only while `tloop dashboard` runs.
 
 ## Development
 
 ```bash
 pnpm install
 pnpm typecheck
+pnpm test
 pnpm build
-bun src/cli.ts --help
+pnpm dev:dashboard        # the app on :4898, next to `bun src/cli.ts dashboard`
 ```
 
-The CLI has no test suite yet. `CONTRIBUTING.md` says how to try a change by hand.
+The tests use a fake `launchctl` and a throwaway home folder, so they never touch your real tasks. `CONTRIBUTING.md` has the rest.
 
 ## Contributing
 

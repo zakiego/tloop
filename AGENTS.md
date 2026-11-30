@@ -8,6 +8,9 @@ tloop: run shell commands on a schedule on macOS, through launchd. Each task bec
 bin/tloop       the executable (#!/usr/bin/env bun), imports src/cli.ts
 src/            the CLI: Bun and TypeScript, Commander for the commands
 src/commands/   one file per command, each exporting registerXxx(program)
+src/tasks.ts    every task operation, shared by the commands and the dashboard API
+src/dashboard/  the dashboard's HTTP server (Bun.serve on 127.0.0.1)
+apps/dashboard  the dashboard web app (Vite, React, ui-sdk), built into apps/dashboard/dist
 apps/site       the website and docs (Next.js, Fumadocs)
 scripts/        the style check, the release script, the worktree scripts
 docs/style/     the shared writing, code, ui and git rules
@@ -17,10 +20,12 @@ docs/style/     the shared writing, code, ui and git rules
 
 - macOS only. tloop talks to `launchctl` and writes plists to `~/Library/LaunchAgents` (`README.md`).
 - The CLI runs on the Bun runtime (`Bun.spawnSync`, the `bin/tloop` shebang). Installs and scripts go through pnpm.
-- Each command lives in its own file under `src/commands/` and only defines options and the action. Shared logic goes in `config.ts`, `launchd.ts` or `utils.ts`.
+- Each command lives in its own file under `src/commands/` and only defines options and the action. Task logic goes in `tasks.ts`, so the CLI and the dashboard validate the same way. Lower-level helpers stay in `config.ts`, `launchd.ts` and `utils.ts`.
+- The dashboard can create commands that run as the user. Keep its three checks in `src/dashboard/server.ts` (Host, the session cookie, Origin plus a JSON body on changes), listen on 127.0.0.1 only, and never log or return the token.
+- Tests never touch the real `~/.tloop` or launchd: `src/test-setup.ts` points HOME at a temp folder and `src/test-helpers.ts` fakes `launchctl`.
 - Use `import type` for type-only imports (`verbatimModuleSyntax` is on).
 - The files tloop writes are a contract with the tasks already installed: `~/.tloop/config.json`, `~/.tloop/runner.sh`, `~/.tloop/logs/<id>/` and `~/Library/LaunchAgents/com.tloop.task.<id>.plist`. A change to their shape or location says in the changelog what existing tasks need.
-- A change to a command, a flag or those files updates `apps/site/content/docs` and `README.md` in the same PR (`CONTRIBUTING.md`).
+- A change to a command, a flag, the dashboard or those files updates `apps/site/content/docs` and `README.md` in the same PR (`CONTRIBUTING.md`).
 
 ## Commands
 
@@ -29,8 +34,14 @@ pnpm install                              # CLI and site dependencies
 bun link                                  # put tloop on your PATH, running this checkout
 bun src/cli.ts --help                     # run the CLI from source
 pnpm typecheck                            # the CLI
+pnpm test                                 # the CLI's bun tests
 pnpm build                                # bun build of the CLI into dist/
 pnpm dev:site                             # site at http://localhost:4896
+bun src/cli.ts dashboard --allow-origin http://127.0.0.1:4898   # API on :4897
+pnpm dev:dashboard                        # app at http://127.0.0.1:4898: open the printed link once, then use :4898
+pnpm --filter @tloop/dashboard typecheck
+pnpm --filter @tloop/dashboard test
+pnpm build:dashboard
 pnpm --filter @tloop/site typecheck
 pnpm --filter @tloop/site test
 pnpm --filter @tloop/site build
@@ -40,9 +51,9 @@ node scripts/release.ts check             # changelog and version agree
 node scripts/release.ts suggest           # the next bump, read from Unreleased
 ```
 
-CI (`.github/workflows/ci.yml`) runs the CLI, site and style checks on every push and PR. The CLI has no test suite yet, so check a change by hand with `bun src/cli.ts` against a throwaway task, and remove it after.
+CI (`.github/workflows/ci.yml`) runs the CLI, dashboard, site and style checks on every push and PR. To try a change against a running launchd, add a throwaway task with `bun src/cli.ts`, and remove it after.
 
-In T3, `t3.json` declares Setup Worktree, Clean Worktree, Site dev, Test, Typecheck and Build. Import the actions in Settings > Projects > Actions.
+In T3, `t3.json` declares Setup Worktree, Clean Worktree, Site dev, Dashboard dev, Test, Typecheck and Build. Import the actions in Settings > Projects > Actions.
 
 ## Versions and changelog
 
@@ -63,7 +74,8 @@ In this repo:
 
 - The product name is lowercase, "tloop", everywhere, including at the start of a sentence.
 - The CLI runs on Bun, not Node. The release script and the site run on Node 24.
-- The site is dark only. There is no light theme to keep in sync.
+- The site and the dashboard are dark only. There is no light theme to keep in sync.
+- `docs/ui-contract.md` is the dashboard's design contract.
 
 ## Skills
 
