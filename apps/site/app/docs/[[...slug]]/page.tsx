@@ -10,7 +10,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getMDXComponents } from "@/components/docs/mdx"
-import { getPageImageUrl, getPageMarkdownUrl, site } from "@/lib/site"
+import { docsImageVersion, getPageImageUrl, getPageMarkdownUrl, site } from "@/lib/site"
 import { source } from "@/lib/source"
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -20,9 +20,22 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 
   const MDX = page.data.body
   const markdownUrl = getPageMarkdownUrl(page).url
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: page.data.title,
+    description: page.data.description,
+    url: `${site.url}${page.url}`,
+    image: `${site.url}${getPageImageUrl(page).url}?v=${docsImageVersion}`,
+    inLanguage: "en",
+    author: { "@type": "Person", name: "Zakiego", url: "https://zakiego.com" },
+    isPartOf: { "@type": "WebSite", name: site.name, url: site.url },
+    about: { "@type": "SoftwareApplication", name: site.name, url: site.url },
+  }
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row items-center gap-2 border-b pb-6">
@@ -48,7 +61,12 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
   // A shared link shows only og:title, so it carries the product name the
   // <title> template adds.
   const title = `${page.data.title} · ${site.name}`
-  const image = { url: getPageImageUrl(page).url, width: 1200, height: 630, alt: `${site.name} docs: ${page.data.title}` }
+  const image = {
+    url: `${getPageImageUrl(page).url}?v=${docsImageVersion}`,
+    width: 1200,
+    height: 630,
+    alt: `${site.name} docs: ${page.data.title}`,
+  }
   return {
     title: page.data.title,
     description: page.data.description,
