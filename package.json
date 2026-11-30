@@ -14,7 +14,7 @@
   "os": ["darwin"],
   "type": "module",
   "bin": {
-    "tloop": "./bin/tloop"
+    "tloop": "bin/tloop"
   },
   "files": ["bin", "src", "apps/dashboard/dist"],
   "packageManager": "pnpm@12.8.1",
