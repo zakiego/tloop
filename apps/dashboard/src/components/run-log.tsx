@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react"
-import { Check, Copy, RotateCw, X } from "lucide-react"
+import { useEffect } from "react"
+import { RotateCw, X } from "lucide-react"
 import type { ApiError, RunLog, RunSummary } from "@/lib/api"
 import { useRunLog } from "@/hooks/use-runs"
 import { clockTime, formatBytes, runDate, runOutcome } from "@/lib/format"
+import { CopyButton } from "@/components/copy-button"
 import { RunStatusLabel } from "@/components/status"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -61,26 +62,6 @@ export function RunLogView({ taskId, log, error, onRetry, className }: RunLogVie
   )
 }
 
-function CopyButton({ text }: { text: string | null }) {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 1500)
-    return () => clearTimeout(timer)
-  }, [copied])
-  return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={copied ? "Copied" : "Copy log"}
-      disabled={text === null}
-      onClick={() => text !== null && navigator.clipboard.writeText(text).then(() => setCopied(true))}
-    >
-      {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-    </Button>
-  )
-}
-
 // One run's log, opened from the runs table or the strip. Escape closes it.
 export function RunLogPanel({ taskId, run, now, onClose, fill }: { taskId: string; run: RunSummary; now: Date; onClose: () => void; fill: boolean }) {
   const { log, error, retry } = useRunLog(taskId, run)
@@ -103,7 +84,7 @@ export function RunLogPanel({ taskId, run, now, onClose, fill }: { taskId: strin
         <span className={cn("font-mono text-caption", run.status === "failed" ? "text-destructive-fg" : "text-muted-foreground")}>{runOutcome(run)}</span>
         <code className="hidden min-w-0 truncate font-mono text-overline text-faint sm:inline">{run.file}</code>
         <span className="ms-auto flex items-center gap-1">
-          <CopyButton text={log?.content ?? null} />
+          <CopyButton text={log?.content ?? null} label="Copy log" />
           <Button variant="ghost" size="icon-sm" aria-label="Close log" onClick={onClose}>
             <X aria-hidden="true" />
           </Button>

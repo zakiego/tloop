@@ -19,7 +19,7 @@ Primary task: spot a failed or skipped run in the list, open the task, read that
 Sized for 1,000 tasks and tens of thousands of runs.
 
 - The app fills the viewport. A 56px header with the tloop mark, "tloop", the version, and on the right the task count and how many are failing, as plain text with an icon.
-- Wide screens (768px and up): two panes that scroll on their own, no floating card. The left pane is the task list, 360px wide (400px from 1024px). The right pane is the open task, or a quiet "Select a task" with the counts when none is open.
+- Wide screens (768px and up): two panes that scroll on their own, no floating card. The left pane is the task list, 360px wide (400px from 1024px). The right pane is the open task, or a quiet "Select a task" when none is open. With no tasks at all, the empty state spans both panes.
 - List toolbar: search (name, command or ID, `/` focuses it), line tabs with counts (All, Failing, Running, Stopped, Disabled, where Failing means the last run failed), and a sort (Last run, Failing first, Name, Most runs). Search, filter, sort and the open task live in the URL (`?q=&filter=&sort=&task=`).
 - List rows are 64px and virtualized: status icon, name, interval, a 20-tick history strip, and the last run's time and exit code. ↑ and ↓ move between tasks (and open them on a wide screen), Home and End jump.
 - The open task: name (up to two lines), status, ID, and the actions (Start or Stop, Run now, Edit, Delete). Below it, line tabs for Runs and Details.
@@ -34,17 +34,17 @@ Sized for 1,000 tasks and tens of thousands of runs.
 - One accent hue, cyan. Green, red and amber only where they carry a run's status (ok, failed, skipped).
 - Radius steps from `docs/style/ui.md` only: 4, 6, 8, 12 and 9999.
 - Mono for every machine value: IDs, commands, intervals, hours, paths, file names and exit codes.
-- A status is an icon and a word, never color alone.
+- A status is an icon and a word, never color alone. A task loaded in launchd is "running"; a run still going is "in progress".
 - Delete asks in an AlertDialog that names the task. Stop and start don't ask.
-- "Run now" is disabled with its reason when the task isn't loaded, never hidden.
+- "Run now" stays focusable but unavailable when the task isn't loaded, with the reason in a tooltip, never hidden.
 - Every server error shows its own message from the API, next to the field or action that caused it.
 - No emoji, no gradients, no inert controls. Works at 390px.
 
 ## States per page
 
-- Task list: loading skeleton rows, an empty state with "New task" and the matching `tloop add` command (the tabs and sort hide while there are no tasks), "No tasks match “…”" with Clear search, "No failing tasks" with Show all, a refresh error above the list with a retry, and long names truncated on one line with the full name on hover.
+- Task list: loading skeleton rows, an empty state with "New task" and the matching `tloop add` command with a copy button (search, tabs and sort hide while there are no tasks), "No tasks match “…”" with Clear search, "No failing tasks" with Show all, a refresh error above the list with a retry, and long names truncated on one line with the full name on hover.
 - Open task: the runs table's loading skeleton, "No runs yet" or "No failed runs", an error with a retry, a log's loading and error states, and a long command clamped in Details.
-- Form: field errors inline, the server's message under the form, the submit button busy while saving.
+- Form: field errors inline, the server's message under the form, the submit button busy while saving. Closing it with unsaved edits asks first, except through Cancel.
 - Signed out: when the API answers 401, one screen that says to open the link `tloop dashboard` printed. No token field.
 - Dev only: a data toggle at the bottom (Live, Demo, Worst case, Empty, One, 1,000 tasks) swaps the API for fixtures in `apps/dashboard/src/dev/fixtures.ts`. It never ships in the build.
 

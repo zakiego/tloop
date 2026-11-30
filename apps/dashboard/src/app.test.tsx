@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { createAgent } from "@ui-sdk/react/agent"
 import { App } from "@/app"
 import type { RunSummary, Task } from "@/lib/api"
 
@@ -141,7 +142,10 @@ describe("the task list", () => {
 
     expect(await screen.findByText("No tasks yet")).toBeTruthy()
     expect(screen.getByText((_, el) => el?.tagName === "CODE" && el.textContent === 'tloop add --name "disk-check" --cmd "df -h" --interval 1h')).toBeTruthy()
-    expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(2)
+    expect(screen.getByRole("button", { name: "Copy command" })).toBeTruthy()
+    // Nothing to search yet, so the empty state's New task is the only one.
+    expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(1)
+    expect(screen.queryByRole("searchbox")).toBeNull()
   })
 
   test("says to open the printed link when the API answers 401", async () => {
@@ -153,6 +157,67 @@ describe("the task list", () => {
 
     expect(await screen.findByRole("heading", { name: "Open the link from your terminal" })).toBeTruthy()
     expect(screen.queryByRole("textbox")).toBeNull()
+  })
+})
+
+describe("an agent", () => {
+  test("reads the dashboard and searches it through the ui-sdk bridge", async () => {
+    mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [diskCheck, pullNotes] } }) })
+    render(<App />)
+    await screen.findByRole("button", { name: /disk-check/ })
+
+    const agent = createAgent()
+    const labels = agent.snapshot().map((c) => ("label" in c ? c.label : undefined))
+    expect(labels).toContain("Search tasks")
+    expect(labels).toContain("Sort tasks")
+
+    const result = await act(() => agent.act({ steps: [{ ref: "Search tasks", action: "setValue", args: ["git pull"] }] }))
+    expect(result.ok).toBe(true)
+    await waitFor(() => expect(screen.queryByRole("button", { name: /disk-check/ })).toBeNull())
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("git pull")
+  })
+})
+
+describe("the open task", () => {
+  test("keeps Run now focusable while stopped and says why it can't run", async () => {
+    const user = userEvent.setup()
+    history.replaceState(null, "", "/?task=k3x9qa")
+    const trigger = vi.fn(() => ({ body: { ok: true } }))
+    mockApi({
+      ...META,
+      "GET /api/tasks": () => ({ body: { tasks: [{ ...diskCheck, status: "stopped" }] } }),
+      "GET /api/tasks/k3x9qa/runs": () => ({ body: { runs: [], next: null, counts: { all: 0, ok: 0, failed: 0, skipped: 0, running: 0 } } }),
+      "POST /api/tasks/k3x9qa/trigger": trigger,
+    })
+    render(<App />)
+
+    const runNow = await screen.findByRole("button", { name: "Run now" })
+    expect(runNow.getAttribute("aria-disabled")).toBe("true")
+    expect(runNow.hasAttribute("disabled")).toBe(false)
+    expect(screen.getByText("Start the task to run it now")).toBeTruthy()
+    await user.click(runNow)
+    expect(trigger).not.toHaveBeenCalled()
+  })
+})
+
+describe("Run now on a loaded task", () => {
+  test("asks launchd to run it", async () => {
+    const user = userEvent.setup()
+    history.replaceState(null, "", "/?task=k3x9qa")
+    const trigger = vi.fn(() => ({ body: { task: diskCheck } }))
+    mockApi({
+      ...META,
+      "GET /api/tasks": () => ({ body: { tasks: [diskCheck] } }),
+      "GET /api/tasks/k3x9qa/runs": () => ({ body: { runs: [], next: null, counts: { all: 0, ok: 0, failed: 0, skipped: 0, running: 0 } } }),
+      "POST /api/tasks/k3x9qa/trigger": trigger,
+    })
+    render(<App />)
+
+    const runNow = await screen.findByRole("button", { name: "Run now" })
+    expect(runNow.hasAttribute("aria-disabled")).toBe(false)
+    await user.click(runNow)
+    await waitFor(() => expect(trigger).toHaveBeenCalledOnce())
+    expect(await screen.findByText("Run started")).toBeTruthy()
   })
 })
 
@@ -225,6 +290,12 @@ describe("on a phone", () => {
   })
 })
 
+// The empty state's New task, once the list has loaded.
+async function openNewTask(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByText("No tasks yet")
+  await user.click(screen.getByRole("button", { name: "New task" }))
+}
+
 describe("the task form", () => {
   test("posts the new task as JSON", async () => {
     const user = userEvent.setup()
@@ -236,7 +307,7 @@ describe("the task form", () => {
     })
     render(<App />)
 
-    await user.click((await screen.findAllByRole("button", { name: "New task" }))[0]!)
+    await openNewTask(user)
     await user.type(await screen.findByRole("textbox", { name: "Name" }), "disk-check")
     await user.type(screen.getByRole("textbox", { name: "Command" }), "df -h /")
     await user.type(screen.getByRole("textbox", { name: "Folder (optional)" }), "~/notes")
@@ -257,7 +328,7 @@ describe("the task form", () => {
     })
     render(<App />)
 
-    await user.click((await screen.findAllByRole("button", { name: "New task" }))[0]!)
+    await openNewTask(user)
     await user.type(await screen.findByRole("textbox", { name: "Name" }), "pull")
     await user.type(screen.getByRole("textbox", { name: "Command" }), "git pull")
     const folder = screen.getByRole("textbox", { name: "Folder (optional)" })
@@ -269,12 +340,30 @@ describe("the task form", () => {
     expect(screen.getByRole("dialog")).toBeTruthy()
   })
 
+  test("asks before throwing away edits, and Cancel closes without asking", async () => {
+    const user = userEvent.setup()
+    mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [] } }) })
+    render(<App />)
+
+    await openNewTask(user)
+    await user.type(await screen.findByRole("textbox", { name: "Name" }), "half-done")
+    await user.keyboard("{Escape}")
+    expect(await screen.findByRole("alertdialog", { name: "Discard your changes?" })).toBeTruthy()
+
+    await user.click(screen.getByRole("button", { name: "Keep editing" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect((screen.getByRole("textbox", { name: "Name" }) as HTMLInputElement).value).toBe("half-done")
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
   test("asks for a name and a command before sending anything", async () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [] } }) })
     render(<App />)
 
-    await user.click((await screen.findAllByRole("button", { name: "New task" }))[0]!)
+    await openNewTask(user)
     await user.click(await screen.findByRole("button", { name: "Create task" }))
 
     expect(await screen.findByText("Give the task a name.")).toBeTruthy()

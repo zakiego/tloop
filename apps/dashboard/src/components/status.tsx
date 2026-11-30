@@ -14,7 +14,8 @@ const RUN: Record<RunStatus, { icon: typeof Square; className: string; label: st
   ok: { icon: CircleCheck, className: "text-success-fg", label: "ok" },
   failed: { icon: CircleX, className: "text-destructive-fg", label: "failed" },
   skipped: { icon: CircleMinus, className: "text-warning-fg", label: "skipped" },
-  running: { icon: LoaderCircle, className: "text-brand", label: "running" },
+  // "in progress", so it never reads like a task's own "running" (loaded in launchd).
+  running: { icon: LoaderCircle, className: "text-brand", label: "in progress" },
 }
 
 export function TaskStatusLabel({ status, className }: { status: TaskStatus; className?: string }) {

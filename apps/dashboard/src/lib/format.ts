@@ -48,7 +48,7 @@ export function runOutcome(run: RunSummary): string {
   if (run.status === "ok") return "exit 0"
   if (run.status === "failed") return `exit ${run.exitCode}`
   if (run.status === "skipped") return "skipped"
-  return "running"
+  return "in progress"
 }
 
 const numbers = new Intl.NumberFormat("en-US")

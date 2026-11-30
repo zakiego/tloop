@@ -5,6 +5,7 @@ import { TaskStatusLabel } from "@/components/status"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { DetailsTab } from "@/views/details-tab"
 import { RunsTab } from "@/views/runs-tab"
 import { cn } from "@/lib/utils"
@@ -35,21 +36,20 @@ export function TaskPane({
   const [tab, setTab] = useState<"runs" | "details">("runs")
   const [pending, setPending] = useState<Pending>(null)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [note, setNote] = useState<string | null>(null)
   const [triggered, setTriggered] = useState(0)
+  // Screen readers hear that the run started; everyone sees it land in the runs table.
+  const [announce, setAnnounce] = useState("")
 
   useEffect(() => {
     setActionError(null)
-    setNote(null)
+    setAnnounce("")
   }, [task.id])
 
-  async function act(kind: Exclude<Pending, null>, work: () => Promise<unknown>, done?: string) {
+  async function act(kind: Exclude<Pending, null>, work: () => Promise<unknown>) {
     setPending(kind)
     setActionError(null)
-    setNote(null)
     try {
       await work()
-      if (done) setNote(done)
     } catch (e) {
       setActionError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -58,7 +58,8 @@ export function TaskPane({
   }
 
   const loaded = task.status === "running"
-  const triggerReason = task.status === "running" ? null : "Start the task to run it now"
+  // Run now stays focusable while it can't run, so its tooltip can say why.
+  const triggerBlocked = !loaded || pending !== null
 
   return (
     <article aria-labelledby={`task-title-${task.id}`} className={cn("flex flex-col", fill && "min-h-0 flex-1")}>
@@ -90,44 +91,37 @@ export function TaskPane({
               {pending === "toggle" ? "Starting…" : "Start"}
             </Button>
           )}
-          <Button
-            variant="outline"
-            disabled={!loaded || pending !== null}
-            title={triggerReason ?? undefined}
-            aria-describedby={triggerReason ? `trigger-reason-${task.id}` : undefined}
-            onClick={() =>
-              act(
-                "trigger",
-                async () => {
+          <Tooltip disabled={loaded} toggleable>
+            <TooltipTrigger
+              render={<Button variant="outline" />}
+              aria-disabled={triggerBlocked || undefined}
+              onClick={() => {
+                if (triggerBlocked) return
+                void act("trigger", async () => {
+                  setAnnounce("")
                   await onTrigger(task.id)
                   setTriggered((n) => n + 1)
-                },
-                "launchd is running it now. The run shows up in a moment.",
-              )
-            }
-          >
-            <Zap aria-hidden="true" />
-            {pending === "trigger" ? "Starting run…" : "Run now"}
-          </Button>
+                  setAnnounce("Run started")
+                })
+              }}
+            >
+              <Zap aria-hidden="true" />
+              {pending === "trigger" ? "Starting run…" : "Run now"}
+            </TooltipTrigger>
+            <TooltipContent>Start the task to run it now</TooltipContent>
+          </Tooltip>
           <Button variant="ghost" onClick={() => onEdit(task)}>
             <Pencil aria-hidden="true" />
             Edit
           </Button>
-          <Button variant="destructive-ghost" className="ms-auto max-sm:px-2" aria-label="Delete" onClick={() => onDelete(task)}>
+          <Button variant="destructive-ghost" className="ms-auto max-sm:px-2" aria-label="Delete task" onClick={() => onDelete(task)}>
             <Trash2 aria-hidden="true" />
             <span className="max-sm:hidden">Delete</span>
           </Button>
         </div>
-        {triggerReason && (
-          <p id={`trigger-reason-${task.id}`} className="sr-only">
-            {triggerReason}
-          </p>
-        )}
-        {note && (
-          <p role="status" className="text-caption text-foreground-secondary">
-            {note}
-          </p>
-        )}
+        <p role="status" className="sr-only">
+          {announce}
+        </p>
         {actionError && (
           <Alert variant="destructive">
             <CircleAlert aria-hidden="true" />

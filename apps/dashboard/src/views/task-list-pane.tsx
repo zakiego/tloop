@@ -5,6 +5,7 @@ import type { ApiError, Task } from "@/lib/api"
 import type { Filter, Sort } from "@/hooks/use-view-state"
 import { filterCounts, visibleTasks } from "@/lib/filter"
 import { addCommand, countOf, formatCount, relativeTime, runDate, runOutcome } from "@/lib/format"
+import { CopyButton } from "@/components/copy-button"
 import { HistoryStrip } from "@/components/history-strip"
 import { RunStatusLabel, TaskStatusIcon } from "@/components/status"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -70,7 +71,8 @@ export function TaskListPane(props: TaskListPaneProps) {
 
   return (
     <section aria-label="Tasks" className="flex min-h-0 flex-col">
-      <div className={cn("flex shrink-0 flex-col gap-2 border-b px-3 pt-3", tasks?.length === 0 && "pb-3")}>
+      {/* No tasks: nothing to search, filter or sort, and the empty state has New task. */}
+      <div className={cn("flex shrink-0 flex-col gap-2 border-b px-3 pt-3", tasks?.length === 0 && "hidden")}>
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
@@ -78,7 +80,7 @@ export function TaskListPane(props: TaskListPaneProps) {
               ref={search}
               type="search"
               aria-label="Search tasks"
-              placeholder="Search name, command or ID"
+              placeholder="Search name, command or ID…"
               value={q}
               onChange={(e) => onView({ q: e.currentTarget.value })}
               onKeyDown={(e) => e.key === "Escape" && q && onView({ q: "" })}
@@ -102,7 +104,7 @@ export function TaskListPane(props: TaskListPaneProps) {
             <Plus aria-hidden="true" />
           </Button>
         </div>
-        <div className={cn("flex items-end gap-2", tasks?.length === 0 && "hidden")}>
+        <div className="flex items-end gap-2">
           <Tabs value={filter} onValueChange={(value) => value && onView({ filter: value as Filter })} className="min-w-0 flex-1">
             <TabsList aria-label="Filter tasks" className="border-b-0 max-sm:pe-6 max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
               {FILTER_TABS.map((tab) => (
@@ -282,9 +284,10 @@ function ListSkeleton() {
   )
 }
 
-function NoTasks({ onNew }: { onNew: () => void }) {
+export function NoTasks({ onNew, className }: { onNew: () => void; className?: string }) {
+  const command = addCommand()
   return (
-    <Empty className="m-3 w-auto border bg-panel">
+    <Empty className={cn("m-3 w-auto border bg-panel", className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Terminal aria-hidden="true" />
@@ -298,16 +301,17 @@ function NoTasks({ onNew }: { onNew: () => void }) {
         </Button>
         <p className="text-caption text-muted-foreground">Or from your terminal:</p>
         {/* Each flag stays whole on a phone, and copying keeps the real spaces. */}
-        <code className="block w-full rounded-lg border bg-code px-3 py-2 text-start font-mono text-caption text-foreground-secondary">
-          {addCommand()
-            .split(/ (?=--)/)
-            .map((part, i) => (
+        <div className="flex w-full items-start gap-1 rounded-lg border bg-code py-1 ps-3 pe-1">
+          <code className="min-w-0 flex-1 py-1 text-start font-mono text-caption text-foreground-secondary">
+            {command.split(/ (?=--)/).map((part, i) => (
               <span key={part}>
                 {i > 0 && " "}
                 <span className="whitespace-nowrap">{part}</span>
               </span>
             ))}
-        </code>
+          </code>
+          <CopyButton text={command} label="Copy command" />
+        </div>
       </EmptyContent>
     </Empty>
   )

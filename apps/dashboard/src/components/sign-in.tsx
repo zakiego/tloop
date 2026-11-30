@@ -9,8 +9,7 @@ export function SignIn() {
         <div className="flex flex-col gap-2">
           <h1 className="text-title">Open the link from your terminal</h1>
           <p className="text-sm text-pretty text-muted-foreground">
-            <code className="font-mono text-foreground-secondary">tloop dashboard</code> printed a link with a sign-in
-            token. Open that link to use the dashboard. Each run of the command makes a new one.
+            Each run of <code className="font-mono text-foreground-secondary">tloop dashboard</code> prints a new one
           </p>
         </div>
         <div className="flex w-full items-center gap-2 rounded-lg border bg-card px-3 py-2.5 text-start">

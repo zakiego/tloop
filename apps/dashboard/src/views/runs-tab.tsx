@@ -38,15 +38,10 @@ export function RunsTab({ task, now, fill, refreshKey }: { task: Task; now: Date
   return (
     <div className={cn("flex flex-col gap-3", fill && "min-h-0 flex-1")}>
       <div className="flex shrink-0 flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-3 text-caption text-muted-foreground">
-          <span>
-            Last {formatCount(Math.min(STRIP_SIZE, task.runCount))} of {countOf(task.runCount, "run")}
-          </span>
-          <span className="flex items-center gap-3">
-            <Legend tone="bg-success" label="ok" />
-            <Legend tone="bg-destructive" label="failed" />
-            <Legend tone="bg-warning/70" label="skipped" />
-          </span>
+        <div className="flex items-center justify-end gap-3 text-caption text-muted-foreground">
+          <Legend tone="bg-success" label="ok" />
+          <Legend tone="bg-destructive" label="failed" />
+          <Legend tone="bg-warning/70" label="skipped" />
         </div>
         <RunStrip runs={strip} slots={STRIP_SIZE} openFile={open?.file ?? null} onOpen={setOpen} />
       </div>
@@ -146,7 +141,7 @@ function RunTable({
                 className="grid h-8 w-full cursor-pointer grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 px-3 text-start outline-none hover:bg-white/[0.03] focus-visible:inset-ring focus-visible:inset-ring-brand/60 aria-pressed:bg-accent"
               >
                 <RunStatusLabel status={run.status} />
-                <span className="truncate text-caption text-foreground-secondary" title={dateTime(started)}>
+                <span className="truncate text-caption text-foreground-secondary tabular-nums" title={dateTime(started)}>
                   {clockTime(started, now)}
                   <span className="text-muted-foreground"> · {relativeTime(started, now)}</span>
                 </span>
@@ -156,16 +151,17 @@ function RunTable({
           )
         })}
       </ul>
-      <div className="flex items-center justify-between gap-3 text-caption text-muted-foreground">
-        <span className="tabular-nums">
-          {formatCount(runs.runs.length)} of {countOf(total, "run")}
-        </span>
-        {runs.next && (
+      {/* Only while older runs exist: the tab already carries the total. */}
+      {runs.next && (
+        <div className="flex items-center justify-between gap-3 text-caption text-muted-foreground">
+          <span className="tabular-nums">
+            {formatCount(runs.runs.length)} of {countOf(total, "run")}
+          </span>
           <Button size="sm" variant="outline" disabled={runs.loadingOlder} onClick={() => void runs.loadOlder()}>
             {runs.loadingOlder ? "Loading…" : `Load ${Math.min(PAGE_SIZE, total - runs.runs.length)} older`}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
