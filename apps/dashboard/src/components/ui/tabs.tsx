@@ -8,6 +8,7 @@ import {
 } from "@ui-sdk/react/tabs"
 
 import { formatCount } from "@/lib/format"
+import { fadeMask, useScrollEdges } from "@/hooks/use-scroll-edges"
 import { cn, cnState } from "@/lib/utils"
 
 // Line tabs: plain labels on one hairline, a 2px bar under the selected one.
@@ -18,8 +19,12 @@ function TabsList({
   children,
   ...props
 }: Omit<React.ComponentProps<typeof TabsListPrimitive>, "children"> & { children?: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const mask = fadeMask(useScrollEdges(ref, "x"), "x")
   return (
     <TabsListPrimitive
+      ref={ref}
+      style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
       className={cnState("relative flex shrink-0 items-stretch gap-3.5 overflow-x-auto border-b [scrollbar-width:none]", className)}
       {...props}
     >

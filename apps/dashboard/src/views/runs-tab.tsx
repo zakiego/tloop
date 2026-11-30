@@ -11,12 +11,15 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
+import { fadeMask, useScrollEdges } from "@/hooks/use-scroll-edges"
 
 type RunFilter = "all" | "failed" | "skipped"
 
 export function RunsTab({ task, now, fill, refreshKey }: { task: Task; now: Date; fill: boolean; refreshKey: number }) {
   const [filter, setFilter] = useState<RunFilter>("all")
   const [open, setOpen] = useState<RunSummary | null>(null)
+  const tableScroller = useRef<HTMLDivElement>(null)
+  const tableMask = fadeMask(useScrollEdges(tableScroller, "y"), "y")
   const status: RunStatus | undefined = filter === "all" ? undefined : filter
   const runs = useRuns(task.id, status)
   const strip = useRunStrip(task.id)
@@ -62,7 +65,11 @@ export function RunsTab({ task, now, fill, refreshKey }: { task: Task; now: Date
         </TabsList>
       </Tabs>
 
-      <div className={cn(fill && (open ? "max-h-[38%] shrink-0 overflow-y-auto overscroll-contain" : "min-h-0 flex-1 overflow-y-auto overscroll-contain"))}>
+      <div
+        ref={tableScroller}
+        style={tableMask ? { maskImage: tableMask, WebkitMaskImage: tableMask } : undefined}
+        className={cn(fill && (open ? "max-h-[38%] shrink-0 overflow-y-auto overscroll-contain" : "min-h-0 flex-1 overflow-y-auto overscroll-contain"))}
+      >
         <RunTable runs={runs} filter={filter} now={now} openFile={open?.file ?? null} onOpen={(run) => setOpen(open?.file === run.file ? null : run)} />
       </div>
 
