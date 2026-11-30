@@ -27,7 +27,7 @@ function AlertDialogOverlay({
   return (
     <AlertDialogBackdrop
       className={cnState(
-        "fixed inset-0 isolate z-50 size-full bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-ending-style:animate-out data-ending-style:fade-out-0",
+        "fixed inset-0 isolate z-50 size-full bg-black/50 duration-150 data-open:animate-in data-open:fade-in-0 data-ending-style:animate-out data-ending-style:fade-out-0",
         className
       )}
       {...props}
@@ -48,7 +48,7 @@ function AlertDialogContent({
       <AlertDialogContentPrimitive
         data-size={size}
         className={cnState(
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid text-start whitespace-normal w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
+          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid text-start whitespace-normal w-full -translate-x-1/2 -translate-y-1/2 gap-5 rounded-2xl bg-popover p-5 text-popover-foreground shadow-(--shadow-elevated) duration-200 ease-emphasized outline-none data-ending-style:duration-150 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95",
           className
         )}
         {...props}
@@ -81,7 +81,7 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
+        "-mx-5 -mb-5 flex flex-col-reverse gap-2 rounded-b-2xl border-t bg-muted/50 px-5 py-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -112,7 +112,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogTitlePrimitive
       className={cnState(
-        "font-heading text-base font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "font-heading text-heading sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
         className
       )}
       {...props}
