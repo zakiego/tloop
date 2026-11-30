@@ -2,8 +2,9 @@ import { CircleCheck, CircleDashed, CircleMinus, CirclePause, CircleX, LoaderCir
 import type { RunStatus, TaskStatus } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
-// A status is always an icon and a word. Green, red and amber only ever mean
-// a run's outcome; a task's own state stays neutral, with cyan for running.
+// A status is always an icon and a word. The color lives in the icon and the
+// word stays neutral. Only a failed (red) or skipped (amber) run gets a hue;
+// ok and a task's own state stay gray, with near white for running.
 const TASK: Record<TaskStatus, { icon: typeof Square; className: string }> = {
   running: { icon: CircleDashed, className: "text-brand" },
   stopped: { icon: Square, className: "text-muted-foreground" },
@@ -38,7 +39,7 @@ export function RunStatusLabel({ status, className, hideWord = false }: { status
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-caption", className)}>
       <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", tone, status === "running" && "motion-safe:animate-spin")} />
-      <span className={cn(tone, hideWord && "sr-only")}>{label}</span>
+      <span className={cn("text-foreground-secondary", hideWord && "sr-only")}>{label}</span>
     </span>
   )
 }
