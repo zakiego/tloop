@@ -13,7 +13,7 @@ description: Open a pull request in zakiego/tloop the repo's way. Branches from 
    ```bash
    pnpm typecheck    # the CLI
    pnpm test         # the CLI's bun tests
-   pnpm build        # bun build of the CLI
+   pnpm build        # both binaries, with the dashboard inside
    pnpm --filter @tloop/dashboard typecheck
    pnpm --filter @tloop/dashboard test
    pnpm build:dashboard

@@ -31,7 +31,20 @@ Each task is one entry in `~/.tloop/config.json` and one plist at `~/Library/Lau
 
 ## Quick start
 
-You need macOS, [Bun](https://bun.sh) and [pnpm](https://pnpm.io). tloop isn't on npm yet, so install it from source:
+tloop runs on macOS. Install it from npm:
+
+```bash
+npm install -g @zakiego/tloop
+```
+
+npm installs a single binary for your Mac, with the dashboard built in, so you don't need Bun. The binaries are also on each [GitHub release](https://github.com/zakiego/tloop/releases) if you'd rather download one (`tloop-darwin-arm64` for Apple silicon, `tloop-darwin-x64` for Intel):
+
+```bash
+curl -fsSL -o tloop https://github.com/zakiego/tloop/releases/latest/download/tloop-darwin-arm64
+chmod +x tloop && sudo mv tloop /usr/local/bin/
+```
+
+To run a checkout instead, you need [Bun](https://bun.sh) and [pnpm](https://pnpm.io):
 
 ```bash
 git clone https://github.com/zakiego/tloop && cd tloop
@@ -74,7 +87,7 @@ There's nothing to deploy. tloop runs on the Mac you install it on, and each tas
 pnpm install
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build                # both binaries, with the dashboard inside, into dist/binary
 pnpm dev:dashboard        # the app on :4898, next to `bun src/cli.ts dashboard`
 ```
 
