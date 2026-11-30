@@ -3,6 +3,10 @@ title: Overview
 description: Run shell commands on a schedule on your Mac, through launchd.
 ---
 
+<Callout type="info" title="Experimental">
+  tloop is still early. Things may change between releases, so keep jobs that can't miss a run somewhere else for now.
+</Callout>
+
 tloop runs a shell command on a schedule on macOS. You give it a command and an interval, and it writes a launchd job for it. launchd is the scheduler built into macOS, so your tasks keep running after a restart, and every run writes its own log file.
 
 tloop has no background process of its own. launchd starts each run, and your shell runs the command.

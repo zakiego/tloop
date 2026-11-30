@@ -4,6 +4,9 @@ Run shell commands on a schedule on your Mac, through launchd.
 
 [Website](https://tloop.zakiego.com) · [Docs](https://tloop.zakiego.com/docs) · [Changelog](https://tloop.zakiego.com/docs/changelog)
 
+> [!NOTE]
+> tloop is experimental and still early. Things may change between releases, so keep jobs that can't miss a run somewhere else for now.
+
 ![tloop: run shell commands on a schedule on your Mac](https://tloop.zakiego.com/og.png)
 
 tloop gives you cron-like recurring jobs on macOS without writing plist files by hand. `tloop add` saves the task, writes a launchd plist for it and loads it. The command then runs in your own shell every interval, keeps running after a restart, and writes one log file per run.
