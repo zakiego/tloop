@@ -5,7 +5,7 @@ Thanks for looking. tloop is a personal project with one maintainer, so small, f
 ## Setup
 
 - `src/`: the CLI, on Bun and TypeScript. One file per command in `src/commands/`.
-- `bin/tloop`: the executable that `bun link` and npm put on your PATH.
+- `bin/tloop`: the executable that `bun link` puts on your PATH, running this checkout. The npm package ships a compiled binary instead, built by `scripts/binary.ts`.
 - `apps/dashboard`: the web app `tloop dashboard` serves (Vite, React, ui-sdk).
 - `apps/site`: the website and docs (Next.js, Fumadocs).
 
