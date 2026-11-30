@@ -159,6 +159,49 @@ describe("the task list", () => {
   })
 })
 
+describe("the open task", () => {
+  test("keeps Run now focusable while stopped and says why it can't run", async () => {
+    const user = userEvent.setup()
+    history.replaceState(null, "", "/?task=k3x9qa")
+    const trigger = vi.fn(() => ({ body: { ok: true } }))
+    mockApi({
+      ...META,
+      "GET /api/tasks": () => ({ body: { tasks: [{ ...diskCheck, status: "stopped" }] } }),
+      "GET /api/tasks/k3x9qa/runs": () => ({ body: { runs: [], next: null, counts: { all: 0, ok: 0, failed: 0, skipped: 0, running: 0 } } }),
+      "POST /api/tasks/k3x9qa/trigger": trigger,
+    })
+    render(<App />)
+
+    const runNow = await screen.findByRole("button", { name: "Run now" })
+    expect(runNow.getAttribute("aria-disabled")).toBe("true")
+    expect(runNow.hasAttribute("disabled")).toBe(false)
+    expect(screen.getByText("Start the task to run it now")).toBeTruthy()
+    await user.click(runNow)
+    expect(trigger).not.toHaveBeenCalled()
+  })
+})
+
+describe("Run now on a loaded task", () => {
+  test("asks launchd to run it", async () => {
+    const user = userEvent.setup()
+    history.replaceState(null, "", "/?task=k3x9qa")
+    const trigger = vi.fn(() => ({ body: { task: diskCheck } }))
+    mockApi({
+      ...META,
+      "GET /api/tasks": () => ({ body: { tasks: [diskCheck] } }),
+      "GET /api/tasks/k3x9qa/runs": () => ({ body: { runs: [], next: null, counts: { all: 0, ok: 0, failed: 0, skipped: 0, running: 0 } } }),
+      "POST /api/tasks/k3x9qa/trigger": trigger,
+    })
+    render(<App />)
+
+    const runNow = await screen.findByRole("button", { name: "Run now" })
+    expect(runNow.hasAttribute("aria-disabled")).toBe(false)
+    await user.click(runNow)
+    await waitFor(() => expect(trigger).toHaveBeenCalledOnce())
+    expect(await screen.findByText("Run started")).toBeTruthy()
+  })
+})
+
 describe("a task's runs", () => {
   const all = Array.from({ length: 60 }, (_, i) => run(119 - i, i === 3 ? "failed" : "ok"))
 

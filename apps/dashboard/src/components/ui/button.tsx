@@ -16,14 +16,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn, cnState } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding text-caption font-medium whitespace-nowrap transition-[scale,background-color,color,box-shadow,opacity] duration-150 ease-out outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-clip-padding text-caption font-medium whitespace-nowrap transition-[scale,background-color,color,box-shadow,opacity] duration-150 ease-out outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
           "bg-primary text-primary-foreground shadow-[0_1px_1px_rgb(0_0_0/0.12)] hover:bg-primary-hover",
         outline:
-          "bg-card text-foreground shadow-(--shadow-button) hover:bg-accent aria-expanded:bg-accent dark:bg-white/5 dark:hover:bg-(--secondary-hover) dark:aria-expanded:bg-(--secondary-hover)",
+          "bg-card text-foreground shadow-(--shadow-button) hover:bg-accent aria-expanded:bg-accent dark:bg-white/5 dark:hover:bg-(--secondary-hover) dark:aria-expanded:bg-(--secondary-hover) dark:aria-disabled:hover:bg-white/5",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-accent aria-expanded:bg-accent",
         ghost:
@@ -67,7 +67,7 @@ function buttonClass(
 ) {
   return cn(
     buttonVariants({ variant, size }),
-    !isStatic && variant !== "link" && "active:not-disabled:scale-[0.97]"
+    !isStatic && variant !== "link" && "active:not-disabled:not-aria-disabled:scale-[0.97]"
   )
 }
 
