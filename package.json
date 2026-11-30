@@ -23,6 +23,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "build": "bun build ./src/cli.ts --target=bun --outdir=./dist",
     "dev:site": "pnpm --filter @tloop/site dev",
     "build:site": "pnpm --filter @tloop/site build",
