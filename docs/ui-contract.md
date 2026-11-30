@@ -31,7 +31,7 @@ Sized for 1,000 tasks and tens of thousands of runs.
 
 ## Rules (counted at the finish gate)
 
-- One accent hue, cyan. Green, red and amber only where they carry a run's status (ok, failed, skipped). Field borders stay quiet (`--input`), close to the card rings.
+- One accent hue, cyan. Green, red and amber only where they carry a run's status (ok, failed, skipped). Field borders stay quiet (`--input`), close to the card rings, and focus brightens the border to a neutral gray instead of the cyan ring.
 - Radius steps from `docs/style/ui.md` only: 4, 6, 8, 12 and 9999.
 - Mono for every machine value: IDs, commands, intervals, hours, paths, file names and exit codes.
 - A status is an icon and a word, never color alone. A task loaded in launchd is "running"; a run still going is "in progress".
