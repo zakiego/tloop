@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { createAgent } from "@ui-sdk/react/agent"
 import { App } from "@/app"
 import type { RunSummary, Task } from "@/lib/api"
 
@@ -156,6 +157,24 @@ describe("the task list", () => {
 
     expect(await screen.findByRole("heading", { name: "Open the link from your terminal" })).toBeTruthy()
     expect(screen.queryByRole("textbox")).toBeNull()
+  })
+})
+
+describe("an agent", () => {
+  test("reads the dashboard and searches it through the ui-sdk bridge", async () => {
+    mockApi({ ...META, "GET /api/tasks": () => ({ body: { tasks: [diskCheck, pullNotes] } }) })
+    render(<App />)
+    await screen.findByRole("button", { name: /disk-check/ })
+
+    const agent = createAgent()
+    const labels = agent.snapshot().map((c) => ("label" in c ? c.label : undefined))
+    expect(labels).toContain("Search tasks")
+    expect(labels).toContain("Sort tasks")
+
+    const result = await act(() => agent.act({ steps: [{ ref: "Search tasks", action: "setValue", args: ["git pull"] }] }))
+    expect(result.ok).toBe(true)
+    await waitFor(() => expect(screen.queryByRole("button", { name: /disk-check/ })).toBeNull())
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("git pull")
   })
 })
 
