@@ -29,7 +29,7 @@ function TabsList({
       {...props}
     >
       {children}
-      <TabsIndicatorPrimitive className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-foreground transition-[left,width] duration-200 ease-out not-data-visible:hidden data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
+      <TabsIndicatorPrimitive className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-foreground transition-[left,width] duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] not-data-visible:hidden data-[activation-direction=none]:transition-none motion-reduce:transition-none" />
     </TabsListPrimitive>
   )
 }
