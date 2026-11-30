@@ -1,6 +1,6 @@
 {
   "name": "tloop",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Run shell commands on a schedule on macOS, through launchd",
   "license": "MIT",
   "author": "Zakiego (https://zakiego.com)",
