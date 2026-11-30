@@ -1,5 +1,5 @@
 {
-  "name": "tloop",
+  "name": "@zakiego/tloop",
   "version": "0.1.0",
   "description": "Run shell commands on a schedule on macOS, through launchd",
   "license": "MIT",
@@ -14,7 +14,7 @@
   "os": ["darwin"],
   "type": "module",
   "bin": {
-    "tloop": "./bin/tloop"
+    "tloop": "bin/tloop"
   },
   "files": ["bin", "src", "apps/dashboard/dist"],
   "packageManager": "pnpm@12.8.1",
