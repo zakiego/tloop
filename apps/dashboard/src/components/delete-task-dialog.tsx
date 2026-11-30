@@ -25,7 +25,7 @@ export function DeleteTaskDialog({ task, onOpenChange, onConfirm }: DeleteTaskDi
         <AlertDialogHeader>
           <AlertDialogTitle className="[overflow-wrap:anywhere]">Delete “{task?.name}”?</AlertDialogTitle>
           <AlertDialogDescription>
-            This removes the task and its launchd job, so it stops running. Its logs stay in{" "}
+            Removes the task and its launchd job. Its logs stay in{" "}
             <code className="font-mono text-foreground-secondary">~/.tloop/logs/{task?.id}</code>.
           </AlertDialogDescription>
         </AlertDialogHeader>

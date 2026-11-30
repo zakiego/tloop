@@ -80,7 +80,7 @@ export function TaskListPane(props: TaskListPaneProps) {
               ref={search}
               type="search"
               aria-label="Search tasks"
-              placeholder="Search name, command or ID"
+              placeholder="Search name, command or ID…"
               value={q}
               onChange={(e) => onView({ q: e.currentTarget.value })}
               onKeyDown={(e) => e.key === "Escape" && q && onView({ q: "" })}

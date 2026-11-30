@@ -13,8 +13,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NumberInput, NumberInputControl, NumberInputGroup } from "@/components/ui/number-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -141,11 +141,6 @@ export function TaskFormDialog({ open, onOpenChange, task, onSave }: TaskFormDia
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{task ? "Edit task" : "New task"}</DialogTitle>
-            <DialogDescription>
-              {task
-                ? "Saving reloads the task's launchd job with your current PATH."
-                : "It starts right away, runs once when it loads, then every interval."}
-            </DialogDescription>
           </DialogHeader>
 
           <form noValidate onSubmit={submit} className="flex min-w-0 flex-col gap-4">
@@ -166,7 +161,6 @@ export function TaskFormDialog({ open, onOpenChange, task, onSave }: TaskFormDia
                 autoCapitalize="off"
                 className="font-mono"
               />
-              <FieldDescription>Runs with your shell, so pipes and variables work.</FieldDescription>
               {errors.cmd && <FieldError match>{errors.cmd}</FieldError>}
             </Field>
 
@@ -205,22 +199,23 @@ export function TaskFormDialog({ open, onOpenChange, task, onSave }: TaskFormDia
                 autoComplete="off"
                 className="font-mono"
               />
-              <FieldDescription>Where the command runs. Leave it empty for launchd's default, /.</FieldDescription>
               {errors.cwd && <FieldError match>{errors.cwd}</FieldError>}
             </Field>
 
-            <div className="flex flex-col gap-1.5">
-              <div className="grid grid-cols-2 gap-2">
-                <Field invalid={invalid("hours")}>
-                  <FieldLabel>From hour (optional)</FieldLabel>
+            <fieldset className="flex min-w-0 flex-col gap-1.5">
+              <legend className="mb-1.5 text-caption font-medium text-foreground-secondary">Hours (optional)</legend>
+              <div className="flex items-center gap-2">
+                <Field invalid={invalid("hours")} className="flex-1">
+                  <FieldLabel className="sr-only">From hour</FieldLabel>
                   <NumberInput value={from} onValueChange={setFrom} min={0} max={23} step={1}>
                     <NumberInputGroup>
                       <NumberInputControl placeholder="9" />
                     </NumberInputGroup>
                   </NumberInput>
                 </Field>
-                <Field invalid={invalid("hours")}>
-                  <FieldLabel>Until hour</FieldLabel>
+                <span aria-hidden="true" className="text-caption text-muted-foreground">to</span>
+                <Field invalid={invalid("hours")} className="flex-1">
+                  <FieldLabel className="sr-only">Until hour</FieldLabel>
                   <NumberInput value={until} onValueChange={setUntil} min={1} max={24} step={1}>
                     <NumberInputGroup>
                       <NumberInputControl placeholder="21" />
@@ -228,16 +223,12 @@ export function TaskFormDialog({ open, onOpenChange, task, onSave }: TaskFormDia
                   </NumberInput>
                 </Field>
               </div>
-              {errors.hours ? (
+              {errors.hours && (
                 <p role="alert" className="text-caption text-destructive-fg">
                   {errors.hours}
                 </p>
-              ) : (
-                <p className="text-caption text-muted-foreground">
-                  Runs only from the start hour until just before the end hour. Empty means all day.
-                </p>
               )}
-            </div>
+            </fieldset>
 
             {errors.form && (
               <Alert variant="destructive">

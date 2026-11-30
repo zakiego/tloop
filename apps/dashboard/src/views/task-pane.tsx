@@ -114,7 +114,7 @@ export function TaskPane({
             <Pencil aria-hidden="true" />
             Edit
           </Button>
-          <Button variant="destructive-ghost" className="ms-auto max-sm:px-2" aria-label="Delete" onClick={() => onDelete(task)}>
+          <Button variant="destructive-ghost" className="ms-auto max-sm:px-2" aria-label="Delete task" onClick={() => onDelete(task)}>
             <Trash2 aria-hidden="true" />
             <span className="max-sm:hidden">Delete</span>
           </Button>

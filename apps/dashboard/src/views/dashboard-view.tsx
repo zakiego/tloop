@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { CircleAlert, MousePointerClick } from "lucide-react"
 import type { ApiError, Task } from "@/lib/api"
 import type { ViewState } from "@/hooks/use-view-state"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import { filterCounts } from "@/lib/filter"
-import { countOf, formatCount } from "@/lib/format"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { NoTasks, TaskListPane } from "@/views/task-list-pane"
@@ -106,18 +104,14 @@ export function DashboardView({ tasks, error, onRetry, view, onView, onNew, ...a
   )
 }
 
+// The counts already sit in the header and the list's tabs.
 function NoSelection({ tasks }: { tasks: Task[] | null }) {
-  const counts = useMemo(() => filterCounts(tasks ?? [], ""), [tasks])
   if (!tasks || tasks.length === 0) return null
   return (
     <div className="grid flex-1 place-items-center p-8">
       <div className="flex flex-col items-center gap-2 text-center">
         <MousePointerClick aria-hidden="true" className="size-5 text-faint" />
         <p className="text-sm text-foreground-secondary">Select a task</p>
-        <p className="text-caption text-muted-foreground tabular-nums">
-          {countOf(counts.all, "task")} · {formatCount(counts.failing)} failing · {formatCount(counts.running)} running · {formatCount(counts.stopped)} stopped ·{" "}
-          {formatCount(counts.disabled)} disabled
-        </p>
       </div>
     </div>
   )
