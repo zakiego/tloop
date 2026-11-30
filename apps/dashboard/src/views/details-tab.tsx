@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils"
 
 export function DetailsTab({ task }: { task: Task }) {
   return (
-    <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
+    // One column on a phone, label above value, so a long command gets the full width.
+    <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-y-3">
       <dt className="text-caption text-muted-foreground">Command</dt>
-      <dd className="min-w-0">
+      <dd className="min-w-0 max-sm:mb-3">
         <Command key={task.id} cmd={task.cmd} />
       </dd>
       <Row label="Every" mono>
@@ -67,7 +68,7 @@ function Row({ label, mono = false, copy, children }: { label: string; mono?: bo
   return (
     <>
       <dt className="text-caption text-muted-foreground">{label}</dt>
-      <dd className={cn("flex min-w-0 items-start gap-1 text-foreground-secondary", mono && "font-mono text-caption")}>
+      <dd className={cn("flex min-w-0 items-start gap-1 text-foreground-secondary max-sm:mb-3", mono && "font-mono text-caption")}>
         <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
         {copy && <CopyButton text={copy} label={`Copy ${label === "ID" ? "ID" : `${label.toLowerCase()} path`}`} size="icon-xs" className="-my-1" />}
       </dd>
