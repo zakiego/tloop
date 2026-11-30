@@ -1,8 +1,8 @@
 // Everything that reads or changes a task, shared by the CLI commands and the
 // dashboard's API so both validate the same way and touch launchd the same way.
-import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from "fs";
 import { addTask, generateId, getTask, loadConfig, parseInterval, removeTask, updateTask } from "./config.ts";
-import { installPlist, isTaskLoaded, loadTask, removePlist, triggerTask, unloadTask } from "./launchd.ts";
+import { installPlist, isTaskLoaded, loadedTaskIds, loadTask, removePlist, triggerTask, unloadTask } from "./launchd.ts";
 import { LOGS_DIR, type TaskConfig } from "./types.ts";
 
 export type TaskStatus = "running" | "stopped" | "disabled";
@@ -20,6 +20,23 @@ export interface TaskView extends TaskConfig {
   status: TaskStatus;
   runCount: number;
   lastRun: RunSummary | null;
+  /** The last RECENT_RUNS outcomes, oldest first, for the history strip. */
+  recent: RunStatus[];
+}
+
+export interface RunPage {
+  runs: RunSummary[];
+  /** Pass as `before` for the next page, or null when there's nothing older. */
+  next: string | null;
+  counts: Record<RunStatus, number> & { all: number };
+}
+
+export interface RunLog {
+  content: string;
+  /** Bytes in the whole file. */
+  size: number;
+  /** True when only the end of the file is in `content`. */
+  truncated: boolean;
 }
 
 export interface TaskInput {
@@ -49,13 +66,20 @@ export class TaskError extends Error {
   }
 }
 
+export const RECENT_RUNS = 20;
+/** The most of one log the dashboard sends: its last 256 KB. */
+export const MAX_LOG_BYTES = 256 * 1024;
+
 const RUN_FILE = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.log$/;
 const EXIT_LINE = /Task completed with exit code: (\d+)/;
 const SKIP_LINE = /\] (Task disabled|Outside working hours \([^)]*\)), skipping$/m;
+// The runner writes the skip line first and the exit line last, so the two
+// ends of a file are enough to tell how a run went, however big its log is.
+const EDGE_BYTES = 1024;
 
-export function taskStatus(task: TaskConfig): TaskStatus {
+export function taskStatus(task: TaskConfig, loaded?: Set<string>): TaskStatus {
   if (!task.enabled) return "disabled";
-  return isTaskLoaded(task.id) ? "running" : "stopped";
+  return (loaded ? loaded.has(task.id) : isTaskLoaded(task.id)) ? "running" : "stopped";
 }
 
 export function requireTask(id: string): TaskConfig {
@@ -64,11 +88,22 @@ export function requireTask(id: string): TaskConfig {
   return task;
 }
 
+// A task can have tens of thousands of runs and the dashboard asks every few
+// seconds, so the folder listing is kept until the folder changes, and a
+// finished run's summary is kept for good (its log never changes again).
+const listings = new Map<string, { mtimeMs: number; files: string[] }>();
+const summaries = new Map<string, RunSummary>();
+
 /** Run log file names for a task, oldest first. */
 export function runFiles(id: string): string[] {
   const dir = `${LOGS_DIR}/${id}`;
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => RUN_FILE.test(f)).sort();
+  const { mtimeMs } = statSync(dir);
+  const cached = listings.get(dir);
+  if (cached && cached.mtimeMs === mtimeMs) return cached.files;
+  const files = readdirSync(dir).filter((f) => RUN_FILE.test(f)).sort();
+  listings.set(dir, { mtimeMs, files });
+  return files;
 }
 
 export function summarizeRun(file: string, content: string): RunSummary {
@@ -83,37 +118,92 @@ export function summarizeRun(file: string, content: string): RunSummary {
   return { file, startedAt, status: "running", exitCode: null };
 }
 
-/** The newest runs first, at most `limit`. */
-export function listRuns(id: string, limit = 50): RunSummary[] {
-  requireTask(id);
-  return runFiles(id)
-    .reverse()
-    .slice(0, limit)
-    .map((file) => summarizeRun(file, readFileSync(`${LOGS_DIR}/${id}/${file}`, "utf-8")));
+function readEdges(path: string): string {
+  const fd = openSync(path, "r");
+  try {
+    const { size } = fstatSync(fd);
+    if (size <= EDGE_BYTES * 2) return readFileSync(fd, "utf-8");
+    const head = Buffer.alloc(EDGE_BYTES);
+    const tail = Buffer.alloc(EDGE_BYTES);
+    readSync(fd, head, 0, EDGE_BYTES, 0);
+    readSync(fd, tail, 0, EDGE_BYTES, size - EDGE_BYTES);
+    return `${head.toString("utf-8")}\n${tail.toString("utf-8")}`;
+  } finally {
+    closeSync(fd);
+  }
 }
 
-export function readRun(id: string, file: string): string {
+function runSummary(id: string, file: string): RunSummary {
+  const path = `${LOGS_DIR}/${id}/${file}`;
+  const cached = summaries.get(path);
+  if (cached) return cached;
+  const summary = summarizeRun(file, readEdges(path));
+  if (summary.status !== "running") summaries.set(path, summary);
+  return summary;
+}
+
+/**
+ * The newest runs first, `limit` at a time. `before` continues from a page's
+ * `next`, and `status` keeps only runs that ended that way.
+ */
+export function listRuns(id: string, options: { limit?: number; before?: string; status?: RunStatus } = {}): RunPage {
+  requireTask(id);
+  const limit = options.limit ?? 50;
+  const files = runFiles(id);
+  const counts = { all: files.length, ok: 0, failed: 0, skipped: 0, running: 0 };
+  for (const file of files) counts[runSummary(id, file).status]++;
+
+  const runs: RunSummary[] = [];
+  let next: string | null = null;
+  for (let i = files.length - 1; i >= 0; i--) {
+    const file = files[i]!;
+    if (options.before && file >= options.before) continue;
+    const run = runSummary(id, file);
+    if (options.status && run.status !== options.status) continue;
+    if (runs.length === limit) {
+      next = runs[runs.length - 1]!.file;
+      break;
+    }
+    runs.push(run);
+  }
+  return { runs, next, counts };
+}
+
+export function readRun(id: string, file: string, maxBytes = MAX_LOG_BYTES): RunLog {
   requireTask(id);
   // Only names the runner writes, so a request can't climb out of the log folder.
   if (!RUN_FILE.test(file)) throw new TaskError(`"${file}" isn't a run log`);
   const path = `${LOGS_DIR}/${id}/${file}`;
   if (!existsSync(path)) throw new TaskError(`run "${file}" not found`, "not_found");
-  return readFileSync(path, "utf-8");
+  const fd = openSync(path, "r");
+  try {
+    const { size } = fstatSync(fd);
+    if (size <= maxBytes) return { content: readFileSync(fd, "utf-8"), size, truncated: false };
+    const tail = Buffer.alloc(maxBytes);
+    readSync(fd, tail, 0, maxBytes, size - maxBytes);
+    // Start on a whole line, so the first line isn't cut mid-character.
+    const text = tail.toString("utf-8");
+    return { content: text.slice(text.indexOf("\n") + 1), size, truncated: true };
+  } finally {
+    closeSync(fd);
+  }
 }
 
-export function viewTask(task: TaskConfig): TaskView {
+export function viewTask(task: TaskConfig, loaded?: Set<string>): TaskView {
   const files = runFiles(task.id);
-  const last = files[files.length - 1];
+  const recent = files.slice(-RECENT_RUNS).map((file) => runSummary(task.id, file));
   return {
     ...task,
-    status: taskStatus(task),
+    status: taskStatus(task, loaded),
     runCount: files.length,
-    lastRun: last ? summarizeRun(last, readFileSync(`${LOGS_DIR}/${task.id}/${last}`, "utf-8")) : null,
+    lastRun: recent[recent.length - 1] ?? null,
+    recent: recent.map((run) => run.status),
   };
 }
 
 export function listTasks(): TaskView[] {
-  return loadConfig().tasks.map(viewTask);
+  const loaded = loadedTaskIds();
+  return loadConfig().tasks.map((task) => viewTask(task, loaded));
 }
 
 function checkName(name: string): string {

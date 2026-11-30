@@ -104,6 +104,10 @@ describe("the API", () => {
     expect(run.content).toContain("Filesystem Size");
 
     expect((await call(`/api/tasks/${task.id}/runs/..%2F..%2Fconfig.json`, { headers: SIGNED_IN })).status).toBe(400);
+
+    const failed = (await (await call(`/api/tasks/${task.id}/runs?status=failed`, { headers: SIGNED_IN })).json()) as { runs: unknown[]; counts: { all: number } };
+    expect(failed).toMatchObject({ runs: [], counts: { all: 1 } });
+    expect((await call(`/api/tasks/${task.id}/runs?status=broken`, { headers: SIGNED_IN })).status).toBe(400);
   });
 });
 

@@ -183,9 +183,19 @@ export function removePlist(taskId: string): void {
   }
 }
 
+/** IDs of every tloop job launchd has loaded, from one `launchctl list`. */
+export function loadedTaskIds(): Set<string> {
+  const ids = new Set<string>();
+  const prefix = `${PLIST_PREFIX}.`;
+  for (const line of launchctl(["list"]).stdout.split("\n")) {
+    const label = line.split("\t").pop()?.trim() ?? "";
+    if (label.startsWith(prefix)) ids.add(label.slice(prefix.length));
+  }
+  return ids;
+}
+
 export function isTaskLoaded(taskId: string): boolean {
-  const label = plistLabel(taskId);
-  return launchctl(["list"]).stdout.includes(label);
+  return loadedTaskIds().has(taskId);
 }
 
 export function triggerTask(taskId: string): boolean {

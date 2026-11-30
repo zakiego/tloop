@@ -25,9 +25,12 @@ import {
   stopTask,
   triggerTaskNow,
   viewTask,
+  type RunStatus,
   type TaskChanges,
   type TaskInput,
 } from "../tasks.ts";
+
+const RUN_STATUSES: RunStatus[] = ["ok", "failed", "skipped", "running"];
 
 export const SESSION_COOKIE = "tloop_session";
 
@@ -178,9 +181,12 @@ async function api(req: Request, path: string, opts: DashboardOptions): Promise<
   }
 
   if (action === "runs" && method === "GET") {
-    if (file) return json({ file, content: readRun(id, file) });
-    const limit = Math.min(Math.max(Number(new URL(req.url).searchParams.get("limit") ?? 50) || 50, 1), 500);
-    return json({ runs: listRuns(id, limit) });
+    if (file) return json({ file, ...readRun(id, file) });
+    const params = new URL(req.url).searchParams;
+    const limit = Math.min(Math.max(Number(params.get("limit") ?? 50) || 50, 1), 500);
+    const status = params.get("status");
+    if (status !== null && !RUN_STATUSES.includes(status as RunStatus)) throw new TaskError(`status has to be one of ${RUN_STATUSES.join(", ")}`);
+    return json(listRuns(id, { limit, before: params.get("before") ?? undefined, status: (status as RunStatus) ?? undefined }));
   }
 
   if (method === "POST" && !file) {

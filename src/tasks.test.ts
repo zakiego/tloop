@@ -132,17 +132,59 @@ describe("runs", () => {
     writeRun(task.id, "20261130-091500.log", finishedRun("b", 1));
     writeRun(task.id, "launchd-err.log", ["boom"]);
 
-    expect(listRuns(task.id).map((r) => r.file)).toEqual(["20261130-091500.log", "20261130-090000.log"]);
-    expect(listRuns(task.id, 1)).toHaveLength(1);
-    expect(listTasks()[0]).toMatchObject({ runCount: 2, lastRun: { status: "failed", exitCode: 1 } });
+    expect(listRuns(task.id).runs.map((r) => r.file)).toEqual(["20261130-091500.log", "20261130-090000.log"]);
+    expect(listRuns(task.id, { limit: 1 }).runs).toHaveLength(1);
+    expect(listTasks()[0]).toMatchObject({ runCount: 2, lastRun: { status: "failed", exitCode: 1 }, recent: ["ok", "failed"] });
+  });
+
+  test("pages through thousands of runs and filters by outcome", () => {
+    const task = createTask({ name: "x", cmd: "df", interval: "30s" });
+    for (let i = 0; i < 2000; i++) {
+      const stamp = `20261130-${String(Math.floor(i / 60)).padStart(4, "0")}${String(i % 60).padStart(2, "0")}`;
+      writeRun(task.id, `${stamp}.log`, i % 100 === 0 ? finishedRun(stamp, 2) : finishedRun(stamp, 0));
+    }
+
+    const first = listRuns(task.id, { limit: 50 });
+    expect(first.runs).toHaveLength(50);
+    expect(first.counts).toMatchObject({ all: 2000, ok: 1980, failed: 20 });
+    const second = listRuns(task.id, { limit: 50, before: first.next! });
+    expect(second.runs[0]!.file < first.runs[49]!.file).toBe(true);
+
+    const failed = listRuns(task.id, { status: "failed", limit: 15 });
+    expect(failed.runs.every((r) => r.status === "failed")).toBe(true);
+    expect(failed.runs).toHaveLength(15);
+    expect(listRuns(task.id, { status: "failed", limit: 15, before: failed.next! }).runs).toHaveLength(5);
+
+    expect(listTasks()[0]!.recent).toHaveLength(20);
+  });
+
+  test("reads one launchctl list for the whole task list", () => {
+    for (let i = 0; i < 5; i++) createTask({ name: `t${i}`, cmd: "df", interval: "1h" });
+    launchctl.calls.length = 0;
+    listTasks();
+    expect(launchctl.calls.filter((c) => c[0] === "list")).toHaveLength(1);
   });
 
   test("only reads files named like a run", () => {
     const task = createTask({ name: "x", cmd: "df", interval: "15m" });
     writeRun(task.id, "20261130-090000.log", finishedRun("a", 0, "hello"));
 
-    expect(readRun(task.id, "20261130-090000.log")).toContain("hello");
+    expect(readRun(task.id, "20261130-090000.log")).toMatchObject({ truncated: false });
+    expect(readRun(task.id, "20261130-090000.log").content).toContain("hello");
     expect(errorOf(() => readRun(task.id, "../../config.json")).code).toBe("invalid");
     expect(errorOf(() => readRun(task.id, "20261130-100000.log")).code).toBe("not_found");
+  });
+
+  test("sends only the end of a huge log, and still reads how it ended", () => {
+    const task = createTask({ name: "x", cmd: "df", interval: "15m" });
+    writeRun(task.id, "20261130-090000.log", finishedRun("a", 1, "  ✓ renders the list (12 ms)\n".repeat(40_000)));
+
+    const log = readRun(task.id, "20261130-090000.log", 64 * 1024);
+    expect(log.truncated).toBe(true);
+    expect(log.size).toBeGreaterThan(1_000_000);
+    expect(Buffer.byteLength(log.content)).toBeLessThanOrEqual(64 * 1024);
+    expect(log.content.startsWith("  ✓")).toBe(true);
+    expect(log.content).toContain("Task completed with exit code: 1");
+    expect(listRuns(task.id).runs[0]).toMatchObject({ status: "failed", exitCode: 1 });
   });
 });
