@@ -66,7 +66,7 @@ export function RunStrip({
           key={run.file}
           type="button"
           tabIndex={-1}
-          title={`${run.startedAt.replace("T", " ")} · ${run.status === "failed" ? `exit ${run.exitCode}` : run.status}`}
+          title={`${run.startedAt.replace("T", " ")} · ${run.status === "failed" ? `exit ${run.exitCode}` : run.status === "running" ? "in progress" : run.status}`}
           onClick={() => onOpen(run)}
           className={cn(
             "min-w-0 flex-1 cursor-pointer rounded-[2px] transition-opacity duration-150 hover:opacity-70",
