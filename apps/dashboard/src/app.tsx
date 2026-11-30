@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import type { Task } from "@/lib/api"
 import { api } from "@/lib/api"
 import { useTasks } from "@/hooks/use-tasks"
@@ -8,6 +8,9 @@ import { DeleteTaskDialog } from "@/components/delete-task-dialog"
 import { SignIn } from "@/components/sign-in"
 import { TaskFormDialog, type TaskFormValues } from "@/components/task-form-dialog"
 import { DashboardView } from "@/views/dashboard-view"
+
+// Dev only, and dead code in a production build.
+const DataToggle = import.meta.env.DEV ? lazy(() => import("@/dev/data-toggle")) : null
 
 export function App() {
   const { tasks, error, refresh, actions } = useTasks()
@@ -23,7 +26,20 @@ export function App() {
     )
   }, [])
 
-  if (error?.status === 401) return <SignIn />
+  const toggle = DataToggle && (
+    <Suspense fallback={null}>
+      <DataToggle />
+    </Suspense>
+  )
+
+  if (error?.status === 401) {
+    return (
+      <>
+        <SignIn />
+        {toggle}
+      </>
+    )
+  }
 
   async function save(values: TaskFormValues) {
     if (form.task) {
@@ -65,6 +81,7 @@ export function App() {
           if (view.task === task.id) setView({ task: null })
         }}
       />
+      {toggle}
     </div>
   )
 }

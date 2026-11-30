@@ -86,6 +86,12 @@ export interface ApiRequest {
 }
 
 async function request<T>(path: string, init: ApiRequest = {}): Promise<T> {
+  // Dev only: ?data=worst and friends answer from src/dev/fixtures.ts. The
+  // branch is dead code in a production build, so the fixtures never ship.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("data")) {
+    const { fixtureRequest } = await import("@/dev/fixtures")
+    return fixtureRequest<T>(path, init)
+  }
   let res: Response
   try {
     res = await fetch(path, {
